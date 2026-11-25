@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-20 · v151-reminder-opens-list</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-25 · v152-never-delete-what-arrived</p>
   </div>
 </div>
 
@@ -3670,7 +3670,11 @@ async function syncCollectionDiff(field, type, currentOverride){
     });
     if(n) saveOutbox(ob);
   }
-  previousArrays[field] = JSON.parse(JSON.stringify(current));
+  // v152: only what this save sent is recorded as "the cloud has it". Anything that arrived from
+  // another phone or the server while the save was on its way stays as it is (v147–v151 put the
+  // older snapshot over it).
+  const sent = new Map(current.map(x=> [x.id, x])), wasThere = new Set(previous.map(x=> x && x.id));
+  previousArrays[field] = JSON.parse(JSON.stringify([...(previousArrays[field] || []).filter(x=> x && !sent.has(x.id) && !wasThere.has(x.id)), ...current]));
 }
 
 async function saveState(){
@@ -3715,8 +3719,14 @@ async function sendStateToCloud(){
   const collectionSnapshots = {};
   Object.keys(COLLECTION_FIELDS).forEach(field=>{ collectionSnapshots[field] = JSON.parse(JSON.stringify(state[field]||[])); });
   try{
-    await hh('meta').set({ _type:'meta', ...metaSnapshot });
-    await Promise.all(Object.entries(COLLECTION_FIELDS).map(([field,type])=> syncCollectionDiff(field, type, collectionSnapshots[field])));
+    // v152 (data loss found 25 Nov): what to send and what to delete is worked out NOW, in the same
+    // instant as the snapshot (each call below runs up to its first wait before the next line).
+    // v147–v151 worked it out after the settings record had gone out; on a slow connection that
+    // was seconds or minutes later, and every entry that had arrived from the other phone or the
+    // server meanwhile was not in the snapshot, so it was taken for "deleted here" and removed
+    // from the cloud. Nothing is ever deleted now unless this phone had it and removed it.
+    const sends = Object.entries(COLLECTION_FIELDS).map(([field,type])=> syncCollectionDiff(field, type, collectionSnapshots[field]));
+    await Promise.all([hh('meta').set({ _type:'meta', ...metaSnapshot }), ...sends]);
     setSyncStatus('Synced ✓', true);
   }catch(e){
     console.error('Cloud save failed', e);
