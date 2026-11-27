@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-25 · v152-never-delete-what-arrived</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-27 · v153-ring-used-up-words</p>
   </div>
 </div>
 
@@ -4798,8 +4798,8 @@ function renderRing(){
   let inner, color, frac, note = '', moodHtml = pill(mood);
   if(d.state === 'usedup'){
     color = 'var(--gold)'; frac = 1;
-    inner = `<div class="l1">${ringView === 'week' ? 'This week’s share' : 'This month’s share'}</div><div class="big">Used up</div><div class="l3">tomorrow <span class="maskable">${fmtR(d.tomorrow)}</span></div>`;
-    note = `<div class="ring-note">The extra <b class="maskable" style="color:var(--ink);">${fmtR(-d.left)}</b> is spread over the next ${d.daysLeft} days.</div>`;
+    inner = `<div class="l1">This month’s money</div><div class="big">Used up</div><div class="l3"><span class="maskable">${fmtR(-d.left)}</span> over</div>`;
+    note = `<div class="ring-note">Try to stay within <b class="maskable" style="color:var(--ink);">${fmtR(d.tomorrow)}</b> a day for the next ${d.daysLeft} day${d.daysLeft===1?'':'s'}.</div>`;
     moodHtml = pill({cls:'amber', text:'🙂 No worries, tomorrow is fresh'});
   } else if(ringView === 'week'){
     color = '#6FB1FF'; frac = d.left / d.flexible;
