@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-27 · v153-ring-used-up-words</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-28 · v154-claim-payment-not-in-income-list</p>
   </div>
 </div>
 
@@ -8324,7 +8324,8 @@ function fmtShort(v){ return v >= 1e5 ? '₹' + (v/1e5).toFixed(v >= 1e6 ? 0 : 1
 let cattxCtx = null;
 function catTxList(ctx){
   return state.transactions
-    .filter(t=> t.type===ctx.mode && inPeriod(t, ctx.start, ctx.end) && analysisCatKey(t)===ctx.cat)
+    // v154: a claim payment or advance is not income (incomeOf is 0), so it is not listed under an income category either
+    .filter(t=> t.type===ctx.mode && inPeriod(t, ctx.start, ctx.end) && analysisCatKey(t)===ctx.cat && (t.type !== 'income' || incomeOf(t) > 0))
     .sort((a,b)=> new Date(b.ts)-new Date(a.ts));
 }
 function openCatTx(cat, mode, period){
