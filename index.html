@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-28 · v154-claim-payment-not-in-income-list</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-29 · v155-claim-payment-no-category</p>
   </div>
 </div>
 
@@ -10880,7 +10880,8 @@ function renderReviewChips(imp){
   // previous item.
   // A credit can be a transfer too: money arriving from another of your own accounts.
   const effectiveMode = mode;
-  document.getElementById('ri-cat-field').classList.toggle('hide', effectiveMode==='person' || effectiveMode==='transfer');
+  // v155: a claim payment or advance is not income, so no income category is shown for it
+  document.getElementById('ri-cat-field').classList.toggle('hide', effectiveMode==='person' || effectiveMode==='transfer' || (isCredit && (splitSt.ri.mode === 'receipt' || splitSt.ri.mode === 'advance')));
   document.getElementById('ri-transfer-field').classList.toggle('hide', effectiveMode!=='transfer');
   document.getElementById('ri-person-field').classList.toggle('hide', effectiveMode!=='person');
   { const showHh = riSelectedType==='expense' && effectiveMode==='regular';
@@ -11068,7 +11069,8 @@ async function riApprove(){
   const amount = parseFloat(document.getElementById('ri-amount').value);
   if(!amount || amount<=0){ alert('Enter a valid amount.'); return; }
   if(!riSelectedAccount){ alert('Please choose an account or card first.'); return; }
-  if(!riSelectedCat && segValue('ri-mode') === 'regular' && (riSelectedType === 'expense' || riSelectedType === 'income')){ riCatPickerOpen = true; renderReviewChips(imp); showToast('Choose a category first'); return; }
+  const claimMoney = riSelectedType === 'income' && (splitSt.ri.mode === 'receipt' || splitSt.ri.mode === 'advance'); // not income: needs no category (v155)
+  if(!riSelectedCat && !claimMoney && segValue('ri-mode') === 'regular' && (riSelectedType === 'expense' || riSelectedType === 'income')){ riCatPickerOpen = true; renderReviewChips(imp); showToast('Choose a category first'); return; }
   const payee = document.getElementById('ri-payee').value.trim() || imp.payee;
   const note = riNote();
   const mode = segValue('ri-mode');
