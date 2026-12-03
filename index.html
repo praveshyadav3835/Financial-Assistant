@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-11-29 · v155-claim-payment-no-category</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-02 · v156-tick-from-3-months</p>
   </div>
 </div>
 
@@ -5040,12 +5040,14 @@ function renderHomeMood(isCurrent){
 // (3 or more earlier entries in the last year). Patterns, look-alikes, paybacks and claims: never ✓.
 // v145 (Pravesh, 16 Nov): ✓ when 75% sure; after 5 in a row the same way, it is added by itself.
 // "Same payee" = the same name OR the same UPI id (names come in different spellings).
+// v156 (Pravesh, 2 Dec): the last 3 months decide, not the year; ✓ from 2 earlier entries; added by itself after 3 in a row.
+const HIST_DAYS = 92;
 function payeeKeyMatch(t, norm, vpa){ return (norm && normalizePayee(t.payee || '') === norm) || (vpa && t.vpa && String(t.vpa).toLowerCase() === vpa); }
 function payeeHistory(it){
   const acct = validatedAccountId(it.accountId, it.sourceEmail); if(!acct) return null;
   const norm = normalizePayee(it.payee || ''), vpa = String(it.vpa || '').toLowerCase();
   if((!norm || norm === 'unknown') && !vpa) return null;
-  const since = Date.now() - 365*86400000;
+  const since = Date.now() - HIST_DAYS*86400000;
   const hist = (state.transactions||[]).filter(t=> t.type === it.type && (t.account || t.from) === acct && t.category && new Date(t.ts).getTime() >= since && payeeKeyMatch(t, norm === 'unknown' ? '' : norm, vpa))
     .sort((a,b)=> new Date(b.ts) - new Date(a.ts));
   return {acct, norm, vpa, hist};
@@ -5055,11 +5057,13 @@ function payeeHistory(it){
 // that goes two ways is "mixed": it gets ✓ only when the similar amounts agree 75% of the time.
 function historyPick(it){
   if(it.fromSpoken || it.status === 'duplicate' || !(it.type === 'expense' || it.type === 'income')) return null;
-  const h = payeeHistory(it); if(!h || h.hist.length < 3) return null;
+  const h = payeeHistory(it); if(!h || h.hist.length < 2) return null;
   const near = h.hist.filter(t=> Math.abs((t.amount||0) - it.amount) <= Math.max(30, it.amount * 0.25));
-  const base = near.length >= 3 ? near : h.hist;
   const count = list=>{ const c = {}; list.forEach(t=> c[t.category] = (c[t.category]||0) + 1); return Object.entries(c).sort((a,b)=> b[1] - a[1]); };
-  const top = count(base), all = count(h.hist);
+  const all = count(h.hist);
+  // the payee decides when it (almost) always goes one way; a two-way payee is decided by its similar amounts
+  const base = (all[0][1] / h.hist.length >= QUICK_SURE || near.length < 2) ? h.hist : near;
+  const top = count(base);
   const second = all.find(([c, n])=> c !== top[0][0] && n / h.hist.length >= 0.2);
   return {category: top[0][0], sure: top[0][1] / base.length, n: base.length, byAmount: base === near, mixed: !!second, other: second ? second[0] : null, allShare: (all.find(([c])=> c === top[0][0]) || [0,0])[1] / h.hist.length, hist: h.hist, near};
 }
@@ -5070,7 +5074,7 @@ function quickSure(it){
   const g = readerGuess(it); if(!g.category || g.unfit || g.category !== hp.category) return 0;
   return hp.sure;
 }
-const QUICK_SURE = 0.75, AUTO_RUN = 5;
+const QUICK_SURE = 0.75, AUTO_RUN = 3;
 function quickOk(it){
   if(it.status === 'duplicate') return false; // a look-alike is always opened and checked
   if(paybackHint(it) || claimHint(it) || it.claimHint) return false;
@@ -5085,7 +5089,6 @@ function autoAddOk(it){
   if(!hp || !h || hp.category !== g.category) return false;
   const last = (hp.near.length >= AUTO_RUN ? hp.near : h.hist).slice(0, AUTO_RUN);
   if(last.length < AUTO_RUN || !last.every(t=> t.category === g.category && !t.forWhom)) return false;
-  if(hp.allShare < 0.9) return false;  // a payee that goes two ways (Blinkit: Groceries / Personal) is never added by itself
   if(it.amount > 2 * Math.max(...last.map(t=> t.amount || 0))) return false;
   if((state.autoAddOff||{})[autoKey(h.acct, h.norm, h.vpa)]) return false;
   return true;
@@ -5104,14 +5107,11 @@ async function autoAddPass(){
         if(!(state.pendingImports||[]).some(p=> p.id === imp.id)) continue;
         const n0 = state.transactions.length;
         openReviewImport(imp.id, true);
-        await riApprove();
-        state.transactions.slice(n0).forEach(t=>{
-          // the same id on every phone, so two phones adding it at once still make one entry
-          t.id = 'tx_auto_' + String(imp.id).replace(/[^A-Za-z0-9_-]/g, '').slice(-60);
-          t.autoAdded = new Date().toISOString(); t.fromImport = imp.id;
-          t.remarks = [String(t.remarks||''), 'Added automatically'].filter(Boolean).join(' · ');
-          n++;
-        });
+        // the same id on every phone, so two phones adding it at once still make one entry; set BEFORE the
+        // save inside riApprove (v156: renamed after it, the first id stayed in the cloud as a second entry)
+        autoAddPass.tx = {id: 'tx_auto_' + String(imp.id).replace(/[^A-Za-z0-9_-]/g, '').slice(-60), autoAdded: new Date().toISOString(), fromImport: imp.id};
+        try{ await riApprove(); } finally { autoAddPass.tx = null; }
+        n += state.transactions.length - n0;
       }
     } finally { window.showToast = quietToast; window.__mzQuiet = munzoOff; }
     if(n){ await saveState(); render(); showToast(`✨ ${n} added for you · See`, 3500, ()=> openFullscreen('review-page')); }
@@ -5134,7 +5134,7 @@ function renderAutoAdded(){
   const list = (state.transactions||[]).filter(t=> t.autoAdded && new Date(t.autoAdded).getTime() >= since).sort((a,b)=> new Date(b.autoAdded) - new Date(a.autoAdded)).slice(0, 20);
   if(!list.length){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div class="divider-label" style="margin-top:18px;">✨ Added for you in the last 7 days</div><div class="card">${list.map(t=> `<div class="tx-item"><div class="chip-icon">${catEmoji(t.category)}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(t.payee||'')}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))} · ${storyEsc(txShortCat(t.category))}</div><button class="link-btn" data-undoauto="${t.id}" type="button" style="margin-top:2px;">Undo</button></div></div>`).join('')}</div>
-    <p class="section-sub" style="margin:6px 2px 0;">Added by itself: the last 5 from the same payee on the same account went to the same category. Undo puts it back to check and stops it for that payee.</p>`;
+    <p class="section-sub" style="margin:6px 2px 0;">Added by itself: the last 3 from the same payee on the same account went to the same category. Undo puts it back to check and stops it for that payee.</p>`;
   wrap.querySelectorAll('[data-undoauto]').forEach(b=> b.addEventListener('click', ()=> undoAutoAdd(b.dataset.undoauto)));
 }
 function autoAddedToday(){ const d = new Date(); d.setHours(0,0,0,0); return (state.transactions||[]).filter(t=> t.autoAdded && new Date(t.autoAdded) >= d).length; }
@@ -10084,7 +10084,7 @@ function buildExistingCashEventsPool(){
   // between two of your own accounts, or a People Ledger entry (e.g. "took ₹5,000 from a friend").
   // All three must count when checking whether a fetched email describes something already
   // recorded. Payee is included on every entry now — needed for the corroboration check above.
-  const fromTx = state.transactions.filter(t=>t.type!=='transfer' && !t.fromPeople).map(t=>({amount:t.amount, ts:t.ts, account:t.account, payee:t.payee}));
+  const fromTx = state.transactions.filter(t=>t.type!=='transfer' && !t.fromPeople).map(t=>({amount:t.amount, ts:t.ts, account:t.account, payee:t.payee, mail: !!(t.autoAdded || t.fromImport || /Imported from email/.test(t.remarks||''))}));
   const fromTransfers = state.transactions.filter(t=>t.type==='transfer').flatMap(t=>[
     {amount:t.amount, ts:t.ts, account:t.from, payee:null}, {amount:t.amount, ts:t.ts, account:t.to, payee:null}
   ]);
@@ -10094,6 +10094,9 @@ function buildExistingCashEventsPool(){
   });
   return [...fromTx, ...fromTransfers, ...fromPersonLedger];
 }
+// v156: an entry that itself came from a bank mail and a new mail are the same payment only minutes apart
+// (a daily ₹50 ride or ₹35 tea was called "looks already added" every day and so never got ✓).
+// (30 minutes, as between two waiting mails.) shortcut: a bank that mails one payment twice more than 30 minutes apart is offered twice; widen if seen.
 const DUP_TOLERANCE_LEDGER_MIN = 24*60;  // 24 hours — was 3 days, but that was wide enough for a recurring
                                            // vendor (same merchant, same amount, different real visits) to get
                                            // wrongly merged. 24h still covers "logged this a day late."
@@ -10111,7 +10114,7 @@ function classifyImportCandidates(candidates, existingPending){
   const accepted = [];
   existingPending = (existingPending||[]).filter(p=> !p.fromSpoken);
   return candidates.map(c=>{
-    const ledgerMatch = pool.find(e=>isDuplicateOf(c,e,DUP_TOLERANCE_LEDGER_MIN,false));
+    const ledgerMatch = pool.find(e=>isDuplicateOf(c,e,(c.gmailMessageId && e.mail) ? DUP_TOLERANCE_EMAIL_MIN : DUP_TOLERANCE_LEDGER_MIN,false));
     const isDupVsBatch = accepted.some(a=>isDuplicateOf(c,a,DUP_TOLERANCE_EMAIL_MIN,true)) || existingPending.some(p=>isDuplicateOf(c,p,DUP_TOLERANCE_EMAIL_MIN,true));
     const isDup = !!ledgerMatch || isDupVsBatch;
     if(!isDup) accepted.push(c);
@@ -10731,8 +10734,8 @@ function applyReaderLessons(fromChoice){
   const seen = [];
   sorted.forEach(it=>{
     if(it.status === 'duplicate' && !it.dupLocal){ seen.push(it); return; } // marked when it was read
-    const ledger = pool.find(e=> isDuplicateOf(it, e, DUP_TOLERANCE_LEDGER_MIN, false));
-    const twin = seen.find(p=> p.gmailMessageId !== it.gmailMessageId && (p.type === it.type) && isDuplicateOf(it, p, 24*60, true));
+    const ledger = pool.find(e=> isDuplicateOf(it, e, (it.gmailMessageId && e.mail) ? DUP_TOLERANCE_EMAIL_MIN : DUP_TOLERANCE_LEDGER_MIN, false));
+    const twin = seen.find(p=> p.gmailMessageId !== it.gmailMessageId && (p.type === it.type) && isDuplicateOf(it, p, (it.gmailMessageId && p.gmailMessageId) ? DUP_TOLERANCE_EMAIL_MIN : 24*60, true));
     if(ledger || twin){ it.status = 'duplicate'; it.dupLocal = true; it.matchedAccount = ledger ? ledger.account : (twin.accountId || null); it.matchedTs = (ledger || twin).ts || null; }
     else if(it.dupLocal){ it.status = 'pending'; it.dupLocal = false; it.matchedAccount = null; }
     seen.push(it);
@@ -11128,10 +11131,11 @@ async function riApprove(){
 
   const wasEdited = (riSelectedCat !== imp.category) || (riSelectedAccount !== imp.accountId) || (amount !== imp.amount) || (payee !== imp.payee) || (riSelectedType !== imp.type);
   const tx = {
-    id: genId('tx'), ts: imp.ts, type: riSelectedType,
+    id: (autoAddPass.tx && autoAddPass.tx.id) || genId('tx'), ts: imp.ts, type: riSelectedType,
     account: riSelectedAccount, payee, category: riSelectedCat, amount,
     ...(imp.vpa ? {vpa: imp.vpa} : {}), ...(imp.upiRef ? {upiRef: imp.upiRef} : {}),
-    household: riSelectedType==='expense', remarks: [note, imp.fromSpoken ? 'Added by voice' : imp.fromStatement ? 'Added from statement' : imp.fromSms ? 'Added from SMS' : 'Imported from email'].filter(Boolean).join(' · ')
+    ...(autoAddPass.tx ? {autoAdded: autoAddPass.tx.autoAdded, fromImport: autoAddPass.tx.fromImport} : {}),
+    household: riSelectedType==='expense', remarks: [note, imp.fromSpoken ? 'Added by voice' : imp.fromStatement ? 'Added from statement' : imp.fromSms ? 'Added from SMS' : 'Imported from email', autoAddPass.tx ? 'Added automatically' : ''].filter(Boolean).join(' · ')
   };
   { const err = forWhomCheck('ri'); if(err){ alert(err); return; } applyForWhom('ri', tx); }
   state.transactions.push(tx);
