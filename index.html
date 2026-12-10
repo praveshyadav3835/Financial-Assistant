@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-10 · v157-lean-screens</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-10 · v159-close-account</p>
   </div>
 </div>
 
@@ -2567,7 +2567,7 @@ async function afterSetupSteps(preview){
   } else {
     info.noAlertAccounts = (readerStatus && readerStatus.noAlertAccounts) || [];
   }
-  const all = [...state.accounts, ...state.cards].filter(a=> a.id !== 'cash_wallet' && a.id !== 'sinking_fund');
+  const all = [...openAccts(), ...openCards()].filter(a=> a.id !== 'cash_wallet' && a.id !== 'sinking_fund');
   const needStmt = all.filter(a=> (info.noAlertAccounts || []).includes(a.id) || knownNoEmail(a, !!state.cards.find(c=> c.id===a.id)));
   const connected = preview || info.claimed || readerInboxes().length > 0;
   // v140: no waiting screen (it took ~30 s). Home (or the statement offer) opens at once and this
@@ -3122,7 +3122,7 @@ function renderReaderUI(force){
   if(!box) return;
   const inboxes = readerInboxes();
   const lapsed = inboxes.filter(i=> i.state==='reconnect');
-  const all = [...state.accounts, ...state.cards].filter(a=> a.id!=='cash_wallet' && a.id!=='sinking_fund');
+  const all = [...openAccts(), ...openCards()].filter(a=> a.id!=='cash_wallet' && a.id!=='sinking_fund');
   const acctOptions = sel => all.map(a=> `<option value="${storyEsc(a.id)}" ${a.id===sel?'selected':''}>${storyEsc(a.name)}</option>`).join('');
 
   // Home: an inbox whose permission has lapsed
@@ -3841,13 +3841,13 @@ function openBreakdown(kind){
     title = 'In bank';
     sub = 'Every bank account counted toward this total. Cash and money set aside for lumpy annual bills are counted separately. Tap an account to see its full statement.';
     const excluded = ['cash_wallet','sinking_fund'];
-    rows = state.accounts.filter(a=>!excluded.includes(a.id)).map(a=>
+    rows = openAccts().filter(a=>!excluded.includes(a.id)).map(a=>
       ({label:a.name, icon:acctGlyph(a), bg:CAT_ICON_BG, tint:'var(--icon-pos)', value:accountBalance(a), acctId:a.id, isCard:false}));
     total = t.cash;
   } else if(kind==='cards'){
     title = 'Card dues';
     sub = 'What\'s currently outstanding on each card. Tap a card to see its full statement.';
-    rows = state.cards.map(c=>
+    rows = openCards().map(c=>
       ({label:c.name, icon:ICON.card, bg:CAT_ICON_BG, tint:'var(--icon-neg)', value:cardDue(c), acctId:c.id, isCard:true}));
     total = t.cardTotal;
   } else if(kind==='sink'){
@@ -4310,6 +4310,14 @@ async function reopenPerson(id){
 }
 // ---- ADD / EDIT / DELETE AN ACCOUNT OR CARD ----
 let acctEditId = null, acctEditIsCard = false;
+// v159 (D-10Dec-6): a closed account or card stays in the data, so past entries keep their account, but is left out of every list, chooser and total.
+function openAccts(){ return (state.accounts||[]).filter(a=> !a.closed); }
+function openCards(){ return (state.cards||[]).filter(c=> !c.closed); }
+// Has anything been saved against it? (Being tied to an inbox alone does not count: an account added by mistake at set-up can be deleted.)
+function accountHasEntries(id){
+  return state.transactions.some(t=> t.account===id || t.from===id || t.to===id) || state.personLedger.some(e=> e.account===id)
+      || (state.balanceAdjustments||[]).some(a=> a.targetId===id) || (state.pendingImports||[]).some(p=> p.accountId===id);
+}
 function accountInUse(id){
   return state.transactions.some(t=> t.account===id || t.from===id || t.to===id)
       || state.personLedger.some(e=> e.account===id)
@@ -4337,10 +4345,10 @@ function openAccountSheet(id, isCard){
     fields.innerHTML = `<div class="field"><label>Name</label><input id="ac-name" maxlength="40" autocomplete="off" value="${storyEsc(item.name)}"></div>
       <div class="field"><label>Last 4 digits (optional)</label><input id="ac-last4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" value="${last4}"></div>`;
     const fixed = acctEditId==='cash_wallet' || acctEditId==='sinking_fund';
-    const used = accountInUse(acctEditId);
-    note.textContent = fixed ? '' : used ? 'This has entries, so it cannot be deleted. To change its balance, use Fix balance.' : 'To change its balance, use Fix balance.';
-    del.classList.toggle('hide', fixed || used);
-    del.textContent = isCard ? 'Delete card' : 'Delete account';
+    const used = accountHasEntries(acctEditId);
+    note.textContent = fixed ? '' : used ? 'Has entries, so it is closed. Past entries stay.' : '';
+    del.classList.toggle('hide', fixed);
+    del.textContent = (used ? 'Close ' : 'Delete ') + (isCard ? 'card' : 'account');
     document.getElementById('acct-save').textContent = 'Save changes';
   }
   document.getElementById('acct-backdrop').classList.add('open');
@@ -4377,25 +4385,33 @@ function openAccountSheet(id, isCard){
     showToast('Saved');
   });
   document.getElementById('acct-delete').addEventListener('click', async ()=>{
-    if(!acctEditId || acctEditId==='cash_wallet' || accountInUse(acctEditId)) return;
+    if(!acctEditId || acctEditId==='cash_wallet' || acctEditId==='sinking_fund') return;
     const list = acctEditIsCard ? state.cards : state.accounts;
     const item = list.find(x=>x.id===acctEditId);
-    if(!item || !confirm(`Delete ${item.name}? It has no entries.`)) return;
+    if(!item) return;
+    if(accountHasEntries(acctEditId)){ // v159: close, never delete, when something was saved against it
+      if(!confirm(`Close ${item.name}? It is hidden everywhere. Its past entries stay. You can reopen it from Accounts.`)) return;
+      item.closed = true; item.closedAt = new Date().toISOString();
+      await saveState(); render(); close(); try{ closeFullscreen('acctstatement-backdrop'); }catch(e){}
+      showToast('Closed');
+      return;
+    }
+    if(!confirm(`Delete ${item.name}? It has no entries.`)) return;
     list.splice(list.indexOf(item), 1);
-    await saveState(); render(); close();
+    await saveState(); render(); close(); try{ closeFullscreen('acctstatement-backdrop'); }catch(e){}
     showToast('Deleted');
   });
 })();
 function allBalanceTargets(){
-  return [...state.accounts.map(a=>({id:a.id, name:a.name, em:a.em, isCard:false, balance:accountBalance(a)})),
-          ...state.cards.map(c=>({id:c.id, name:c.name, em:c.em, isCard:true, balance:cardDue(c)}))];
+  return [...openAccts().map(a=>({id:a.id, name:a.name, em:a.em, isCard:false, balance:accountBalance(a)})),
+          ...openCards().map(c=>({id:c.id, name:c.name, em:c.em, isCard:true, balance:cardDue(c)}))];
 }
 function targetName(id){ if(!id) return 'not from your accounts'; const t = allBalanceTargets().find(x=>x.id===id); return t? t.name : id; }
 
 function totals(){
   const excluded = ['cash_wallet','sinking_fund'];
-  const cash = state.accounts.filter(a=>!excluded.includes(a.id)).reduce((s,a)=>s+accountBalance(a),0);
-  const cardTotal = state.cards.reduce((s,c)=>s+cardDue(c),0);
+  const cash = openAccts().filter(a=>!excluded.includes(a.id)).reduce((s,a)=>s+accountBalance(a),0);
+  const cardTotal = openCards().reduce((s,c)=>s+cardDue(c),0);
   const balances = state.people.map(p=>personBalance(p.id));
   const recv = balances.filter(b=>b>0).reduce((s,b)=>s+b,0);
   const pay = balances.filter(b=>b<0).reduce((s,b)=>s+b,0);
@@ -4793,7 +4809,7 @@ function renderRing(){
     fx.innerHTML = ''; return;
   }
   const fmtD = x=> x.toLocaleDateString('en-IN', {day:'numeric', month:'short'});
-  const head = `<div class="ring-mm">${d.mm.start.toLocaleDateString('en-IN', {month:'long'})} · <b>${fmtD(d.mm.start)} – ${fmtD(d.mm.end)}</b> · day ${d.dayNo} of ${d.totalDays}</div>`;
+  const head = `<div class="ring-mm">${d.mm.start.toLocaleDateString('en-IN', {month:'long'})}</div>`; // v158: the month only
   const approx = d.estimate ? '≈' : '';
   let inner, color, frac, note = '', moodHtml = pill(mood);
   if(d.state === 'usedup'){
@@ -5429,7 +5445,7 @@ function buildNotices(){
     const sugs = (typeof ownerView !== 'undefined' && ownerView && typeof addressSuggestions === 'function') ? addressSuggestions() : [];
     sugs.forEach(g=> out.push({key:'addr|' + g.sender, ic:'🔗', t:'New bank address', s: g.sender + ' · tie to ' + targetName(g.picks[0].id) + '?', act:'Tie', fn:()=>{ close(); openSettingsPage(); }, count:true}));
   }
-  (state.accounts.concat(state.cards)).filter(a=> a.needsBalance).forEach(a=> out.push({key:'bal|' + a.id, ic:'💰', t:"Add today's balance", s:a.name, act:'Set', fn:()=>{ close(); openAdjustBalance(a.id, state.cards.some(c=> c.id === a.id)); }, count:true}));
+  (openAccts().concat(openCards())).filter(a=> a.needsBalance).forEach(a=> out.push({key:'bal|' + a.id, ic:'💰', t:"Add today's balance", s:a.name, act:'Set', fn:()=>{ close(); openAdjustBalance(a.id, openCards().some(c=> c.id === a.id)); }, count:true}));
   if(state.lastBudgetReviewMonth !== currentMonthKey() && completedBudgetMonths().length){
     const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth()-1, 1).toLocaleDateString('en-IN',{month:'long'});
     out.push({key:'budget|' + currentMonthKey(), ic:'📊', t:'Set ' + now.toLocaleDateString('en-IN',{month:'long'}) + "'s budget", s:'See ' + prev + "'s budget vs spent", act:'Review', fn:()=>{ close(); openBudgetPage(); }, count:true});
@@ -5774,10 +5790,10 @@ function knownNoEmail(a, isCard){ return NO_EMAIL_BANKS.find(b=> b.re.test(Strin
 function accountsWithoutEmail(){
   if(!readerOn()) return [];
   const okNow = new Set(state.noEmailOk||[]);
-  const known = state.accounts.filter(a=> !okNow.has(a.id) && knownNoEmail(a, false)).map(a=> ({id:a.id, name:a.name, known: knownNoEmail(a, false).note}));
+  const known = openAccts().filter(a=> !okNow.has(a.id) && knownNoEmail(a, false)).map(a=> ({id:a.id, name:a.name, known: knownNoEmail(a, false).note}));
   // accounts and cards the reader has no confirmed alert address for (from the server)
   const noAlert = (!isLegacy() && readerStatus && Array.isArray(readerStatus.noAlertAccounts)) ? readerStatus.noAlertAccounts : [];
-  [...state.accounts, ...state.cards].forEach(a=>{
+  [...openAccts(), ...openCards()].forEach(a=>{
     if(okNow.has(a.id) || known.some(k=> k.id===a.id) || !noAlert.includes(a.id) || a.id==='cash_wallet' || a.id==='sinking_fund') return;
     known.push({id:a.id, name:a.name, known: 'Its bank\u2019s alert emails are not confirmed yet. Upload this month\u2019s statement so nothing is missed.'});
   });
@@ -5796,12 +5812,12 @@ function accountsWithoutEmail(){
   });
   const ok = new Set(state.noEmailOk||[]);
   const knownIds = new Set(known.map(k=> k.id));
-  return [...known, ...[...state.accounts, ...state.cards].filter(a=> !knownIds.has(a.id) && a.id!=='cash_wallet' && a.id!=='sinking_fund' && !ok.has(a.id) && !fromEmail.has(a.id) && (byHand[a.id]||0) >= 2)
+  return [...known, ...[...openAccts(), ...openCards()].filter(a=> !knownIds.has(a.id) && a.id!=='cash_wallet' && a.id!=='sinking_fund' && !ok.has(a.id) && !fromEmail.has(a.id) && (byHand[a.id]||0) >= 2)
     .map(a=> ({id:a.id, name:a.name, n:byHand[a.id]}))];
 }
 function renderBalanceNeeded(){
   const wrap = document.getElementById('home-balance-wrap'); if(!wrap) return;
-  const list = [...state.accounts.map(a=> ({a, card:false})), ...state.cards.map(c=> ({a:c, card:true}))].filter(x=> x.a.needsBalance);
+  const list = [...openAccts().map(a=> ({a, card:false})), ...openCards().map(c=> ({a:c, card:true}))].filter(x=> x.a.needsBalance);
   if(!list.length){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div class="card queue-card" style="margin-bottom:14px;">
     <div class="name" style="font-weight:600;">Add today\u2019s balance</div>
@@ -5914,8 +5930,10 @@ function renderAll(){
   };
   document.getElementById('wallet-carousel').innerHTML =
     '<div class="grp">Bank accounts</div>' +
-    state.accounts.map(a=> acctLineHtml(a, false)).join('') +
-    (state.cards.length ? '<div class="grp">Credit cards</div>' + state.cards.map(c=> acctLineHtml(c, true)).join('') : '');
+    openAccts().map(a=> acctLineHtml(a, false)).join('') +
+    (openCards().length ? '<div class="grp">Credit cards</div>' + openCards().map(c=> acctLineHtml(c, true)).join('') : '') +
+    (()=>{ const cl = [...state.accounts, ...state.cards].filter(a=> a.closed); return cl.length ? '<div class="grp">Closed</div>' + cl.map(a=> `<div class="acct-line" style="opacity:.7;"><div class="al-body"><div class="al-name">${storyEsc(a.name)}</div></div><div class="al-right"><div class="al-links"><button data-reopenacct="${a.id}">Reopen</button></div></div></div>`).join('') : ''; })();
+  document.querySelectorAll('#wallet-carousel [data-reopenacct]').forEach(el=> el.addEventListener('click', async e=>{ e.stopPropagation(); const a = [...state.accounts, ...state.cards].find(x=> x.id === el.getAttribute('data-reopenacct')); if(!a) return; a.closed = false; await saveState(); render(); showToast('Reopened'); }));
   document.querySelectorAll('#wallet-carousel [data-recon]').forEach(el=>{
     el.addEventListener('click', ()=> openReconSheet(el.getAttribute('data-recon'), el.getAttribute('data-iscard')==='1'));
   });
@@ -6116,7 +6134,7 @@ function renderTxFormLists(){
   document.getElementById('cat-summary').onclick = ()=>{ catPickerOpen = !catPickerOpen; renderTxFormLists(); };
   document.getElementById('cat-grid').classList.toggle('hide', !catPickerOpen);
 
-  const targets = type==='expense' ? [...state.accounts, ...state.cards] : state.accounts;
+  const targets = type==='expense' ? [...openAccts(), ...openCards()] : openAccts();
   // A new household's first choice is its bank account rather than Cash; the first household keeps its order.
   if(!targets.find(a=>a.id===txSelectedAccount)){ const first = (!isLegacy() && targets.find(a=>a.id!=='cash_wallet')) || targets[0]; txSelectedAccount = first ? first.id : null; }
   document.getElementById('acct-row').innerHTML = targets.map(a=>
@@ -6134,17 +6152,17 @@ function renderTxFormLists(){
   document.getElementById('acct-row').classList.toggle('hide', !acctPickerOpen);
   try{ txSyncKeypad(); }catch(e){}
 
-  if(!state.accounts.find(a=>a.id===txFrom)) txFrom = state.accounts.length ? state.accounts[0].id : null;
-  document.getElementById('from-row').innerHTML = state.accounts.map(a=>
+  if(!openAccts().find(a=>a.id===txFrom)) txFrom = openAccts().length ? openAccts()[0].id : null;
+  document.getElementById('from-row').innerHTML = openAccts().map(a=>
     `<div class="acct-chip ${a.id===txFrom?'on':''}" data-from="${a.id}">${acctGlyph(a)} ${a.name}</div>`
   ).join('');
   document.querySelectorAll('#from-row .acct-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ txFrom = el.dataset.from; renderTxFormLists(); });
   });
-  const toTargets = [...state.accounts, ...state.cards];
+  const toTargets = [...openAccts(), ...openCards()];
   if(!toTargets.find(a=>a.id===txTo) || txTo===txFrom){ const other = toTargets.find(a=>a.id!==txFrom); txTo = other ? other.id : null; }
   document.getElementById('to-row').innerHTML = toTargets.filter(a=>a.id!==txFrom).map(a=>
-    `<div class="acct-chip ${a.id===txTo?'on':''}" data-to="${a.id}">${acctGlyph(a)} ${a.name}${state.cards.find(c=>c.id===a.id)?' (pay card)':''}</div>`
+    `<div class="acct-chip ${a.id===txTo?'on':''}" data-to="${a.id}">${acctGlyph(a)} ${a.name}${openCards().find(c=>c.id===a.id)?' (pay card)':''}</div>`
   ).join('');
   document.querySelectorAll('#to-row .acct-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ txTo = el.dataset.to; renderTxFormLists(); });
@@ -6632,7 +6650,7 @@ function txDateLabel(){
 function txShortCat(c){ return String(c||'Category').split(' (')[0].split(',')[0]; }
 // Best guess with no payee yet: the category and account used last for this kind of entry.
 function txLastUsed(type){
-  const targets = type==='expense' ? [...state.accounts, ...state.cards] : state.accounts;
+  const targets = type==='expense' ? [...openAccts(), ...openCards()] : openAccts();
   const ids = new Set(targets.map(a=> a.id));
   return [...state.transactions].filter(t=> t.type===type && !t.fromPeople && t.category && ids.has(t.account)).sort((a,b)=> new Date(b.ts)-new Date(a.ts))[0] || null;
 }
@@ -6880,7 +6898,7 @@ function parseBankSMS(text, sourceEmail){
   }
   const allowedIds = sourceEmail && inboxAccountsMap()[sourceEmail] ? inboxAccountsMap()[sourceEmail] : null;
   if(smsDigits){
-    const allTargets = [...state.accounts, ...state.cards].filter(t=> !allowedIds || allowedIds.includes(t.id));
+    const allTargets = [...openAccts(), ...openCards()].filter(t=> !allowedIds || allowedIds.includes(t.id));
     const found = allTargets.find(t=>{
       const tagDigits = extractDigits(t.tag||'');
       return tagDigits && (tagDigits.endsWith(smsDigits) || smsDigits.endsWith(tagDigits));
@@ -7215,7 +7233,7 @@ function renderTxPersonChips(){
   }
   applyPersonKind('tx');
 
-  const targets = [...state.accounts, ...state.cards];
+  const targets = [...openAccts(), ...openCards()];
   if(!targets.find(a=>a.id===txSelectedPersonAcct)) txSelectedPersonAcct = targets[0] ? targets[0].id : null;
   document.getElementById('tx-person-acct-row').innerHTML = targets.map(a=>
     `<div class="acct-chip ${a.id===txSelectedPersonAcct?'on':''}" data-txpersonacct="${a.id}">${acctGlyph(a)} ${a.name}</div>`
@@ -7366,8 +7384,8 @@ let editFromPickerOpen = false, editToPickerOpen = false;
 let editConvert = false; // an expense or income being turned into a transfer
 function localDateStr(d){ const pad = n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
 function renderEditTransferPickers(){
-  const fromOptions = state.accounts;
-  const toOptions = [...state.accounts, ...state.cards].filter(a=>a.id!==editFrom);
+  const fromOptions = openAccts();
+  const toOptions = [...openAccts(), ...openCards()].filter(a=>a.id!==editFrom);
   const cardIds = new Set(state.cards.map(c=>c.id));
   const picker = (rowId, summaryId, options, selected, open, onPick, onToggle)=>{
     document.getElementById(rowId).innerHTML = options.map(a=>
@@ -7421,7 +7439,7 @@ function renderEditChips(){
   document.getElementById('edit-cat-summary').onclick = ()=>{ editCatPickerOpen = !editCatPickerOpen; renderEditChips(); };
   document.getElementById('edit-cat-grid').classList.toggle('hide', !editCatPickerOpen);
 
-  const targets = editingTx.type==='expense' ? [...state.accounts, ...state.cards] : state.accounts;
+  const targets = editingTx.type==='expense' ? [...openAccts(), ...openCards()] : openAccts();
   if(!targets.find(a=>a.id===editSelectedAccount)) editSelectedAccount = editingTx.account;
   document.getElementById('edit-acct-row').innerHTML = targets.map(a=>
     `<div class="pli ${a.id===editSelectedAccount?'on':''}" data-editacct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${a.name}</div><div class="pli-check">✓</div></div>`
@@ -7555,7 +7573,7 @@ let personCatPickerOpen = false;
 function renderPersonAcctChips(){
   const dir = segValue('person-dir');
   document.getElementById('person-acct-label').textContent = dir==='gave' ? 'Paid from' : 'Received in';
-  const targets = [...state.accounts, ...state.cards]; // bank accounts, cash, sinking fund, AND cards — paying for someone on credit counts too
+  const targets = [...openAccts(), ...openCards()]; // bank accounts, cash, sinking fund, AND cards — paying for someone on credit counts too
   if(!targets.find(a=>a.id===personSelectedAccount)) personSelectedAccount = 'cash_wallet';
   document.getElementById('person-acct-row').innerHTML = targets.map(a=>
     `<div class="acct-chip ${a.id===personSelectedAccount?'on':''}" data-pacct="${a.id}">${acctGlyph(a)} ${a.name}</div>`
@@ -7636,7 +7654,7 @@ let editPeSelectedAccount = null;
 let editPeSelectedCat = null;
 let editPeCatPickerOpen = false;
 function renderEditPeAcctChips(){
-  const options = [{id:null, name:'No account (historical)'}, ...state.accounts, ...state.cards];
+  const options = [{id:null, name:'No account (historical)'}, ...openAccts(), ...openCards()];
   document.getElementById('editpe-acct-row').innerHTML = options.map(a=>{
     const isOn = (a.id===null && !editPeSelectedAccount) || (a.id===editPeSelectedAccount);
     return `<div class="acct-chip ${isOn?'on':''}" data-editpeacct="${a.id===null?'':a.id}">${acctGlyph(a)} ${a.name}</div>`;
@@ -9231,9 +9249,10 @@ function renderAcctStatement(targetId, isCard){
   document.getElementById('acctstatement-hero').innerHTML = `<div class="card stmt-hero">
       <div class="netsummary-label">${isCard?'Amount Due':'Available Balance'}${target.tag?' · '+storyEsc(target.tag):''}</div>
       <div class="netsummary-value maskable ${isCard ? (liveTotal>0?'neg':'') : (liveTotal<0?'neg':'pos')}">${fmt(liveTotal)}</div>
-      <div class="stmt-incorrect">Change the name or fix the ${isCard?'amount':'balance'}? <button id="acctstatement-edit-link">Edit</button></div>
+      <div class="stmt-incorrect">Change the name or fix the ${isCard?'amount':'balance'}? <button id="acctstatement-edit-link">Edit</button>${(targetId==='cash_wallet'||targetId==='sinking_fund') ? '' : ` · <button id="acctstatement-close-link">${accountHasEntries(targetId) ? 'Close' : 'Delete'} this ${isCard?'card':'account'}</button>`}</div>
     </div>`;
   document.getElementById('acctstatement-edit-link').addEventListener('click', ()=> openAdjustBalance(targetId, isCard));
+  { const cl = document.getElementById('acctstatement-close-link'); if(cl) cl.addEventListener('click', ()=> openAccountSheet(targetId, isCard)); }
   // Upload statement, always here for every bank account and card (not Cash Wallet or the sinking fund)
   if(targetId !== 'cash_wallet' && targetId !== 'sinking_fund'){
     document.getElementById('acctstatement-hero').insertAdjacentHTML('beforeend', `<button class="btn-ghost stmt-upload-btn" id="acctstatement-upload-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Upload statement</button>
@@ -10231,6 +10250,7 @@ function mostLikelyAccountForEmail(email, allowedIds){
 // accountId outside its source inbox's allowed list, regardless of how it got there.
 function validatedAccountId(accountId, sourceEmail){
   if(!accountId) return null;
+  if([...(state.accounts||[]), ...(state.cards||[])].some(a=> a.id === accountId && a.closed)) return null; // v159: a closed account takes no new entries
   const allowed = sourceEmail && inboxAccountsMap()[sourceEmail];
   if(allowed && !allowed.includes(accountId)) return null;
   return accountId;
@@ -10912,7 +10932,7 @@ function renderReviewChips(imp){
     // the source instead of the actual bank account, which then hid that very card from
     // this list). Simpler and more robust: show all of them, always.
     // Money arriving: it came from one of your bank accounts (a card never sends money out).
-    const targets = isCredit ? state.accounts.filter(a=> a.id!==riSelectedAccount) : [...state.cards, ...state.accounts];
+    const targets = isCredit ? openAccts().filter(a=> a.id!==riSelectedAccount) : [...openCards(), ...openAccts()];
     if(!targets.find(a=>a.id===riTransferTarget)) riTransferTarget = targets[0] ? targets[0].id : null;
     document.getElementById('ri-transfer-label').textContent = isCredit ? 'From' : 'To';
     const halfWaiting = riOtherHalf(imp);
@@ -10998,7 +11018,7 @@ function renderReviewChips(imp){
         : "Borrowed is not spending: you owe them. Choose a category only if they paid for something of yours.";
   }
 
-  const targets = (riSelectedType==='expense' || effectiveMode==='transfer') ? [...state.accounts, ...state.cards] : state.accounts;
+  const targets = (riSelectedType==='expense' || effectiveMode==='transfer') ? [...openAccts(), ...openCards()] : openAccts();
   const validImpAccountId = validatedAccountId(imp.accountId, imp.sourceEmail);
   const detected = validImpAccountId && targets.find(a=>a.id===validImpAccountId);
   if(!targets.find(a=>a.id===riSelectedAccount)) riSelectedAccount = detected ? validImpAccountId : null;
@@ -12660,7 +12680,7 @@ function munzoAfterIncome(tx){
   if(!mzPrefs().celebrations){ mzReact('proud', 2500); return; }
   setTimeout(()=> mzCelebrate(tx), 400);
 }
-function mzSavingsTargets(){ return state.accounts.filter(a=> a.id !== 'cash_wallet'); }
+function mzSavingsTargets(){ return openAccts().filter(a=> a.id !== 'cash_wallet'); }
 function mzCelebrate(tx){
   const ov = document.getElementById('mz-celebrate');
   const bills = typeof lumpyBillsMonthly === 'function' ? lumpyBillsMonthly() : 0;
@@ -12989,14 +13009,10 @@ function renderReminderSettings(){
   else if(s === 'blocked') note = 'Notifications are blocked for this site. Allow them in the browser\'s site settings, then turn reminders on here.';
   else if(s === 'no') note = 'This browser cannot show reminders. Use Chrome, or the app installed on your phone.';
   box.innerHTML = seg
-    + `<p class="section-sub" style="margin:-2px 0 10px;">Only when bank entries are waiting.</p>`
     + (note ? `<p class="section-sub rem-note">${note}</p>` : '')
-    + (p.on ? `<label class="mz-tog" style="border-top:none;"><span>☀️ Daytime<br><small style="color:var(--ink-soft);">10 AM and 2 PM</small></span><input type="checkbox" data-remtog="morning" ${p.morning ? 'checked' : ''}></label>`
-      + `<label class="mz-tog"><span>🌙 Evening<br><small style="color:var(--ink-soft);">6 PM and 9 PM</small></span><input type="checkbox" data-remtog="evening" ${p.evening ? 'checked' : ''}></label>`
-      + (st.eveningOnly ? `<p class="rem-status">🌙 Evening only for now: the last 5 went unopened. Open one and the morning one comes back.</p>` : '')
-      + (st.paused ? `<p class="rem-status">Paused: nothing added for 30 days. Add an entry and they start again.</p>` : '')
-      + (remBusy ? `<p class="rem-status">⏳ ${remBusy}</p>` : `<button class="link-btn" id="rem-test" type="button" style="margin-top:8px;">Send me a test now</button>`)
-      + (remTestNote ? `<p class="rem-status">${remTestNote}</p>` : '') : '');
+    + (p.on ? (st.paused ? `<p class="rem-status">Paused: nothing added for 30 days. Add an entry and they start again.</p>` : '') + (remBusy ? `<p class="rem-status">⏳ ${remBusy}</p>` : '') : '');
+  // v158 (Pravesh, 10 Dec): only On and Off. Someone who had switched Daytime or Evening off gets both back with On.
+  if(p.on && (!p.morning || !p.evening)) remSavePrefs(Object.assign(remPrefs(), {morning: true, evening: true}));
   box.querySelectorAll('#rem-onoff button').forEach(b=> b.addEventListener('click', async ()=>{
     if(b.dataset.v === 'on'){ if(!remPrefs().on) await remEnable(false); }
     else remSavePrefs(Object.assign(remPrefs(), {on: false}));
