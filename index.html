@@ -1027,7 +1027,7 @@ setTimeout(function(){
     <div class="avatar" id="hdr-avatar" title="Change name" style="cursor:pointer;">?</div>
     <div class="who">
       <div class="hello" id="hdr-hello"></div>
-      <div class="meta" style="margin:0 0 2px;"><span id="home-date"></span> · <span id="sync-status">Connecting…</span></div>
+      <div class="meta" style="margin:0 0 2px;"><span id="home-date" class="hide"></span><span id="sync-status">Connecting…</span></div>
       <div class="greet" id="hdr-greet">Hi there</div>
     </div>
     <button class="round-btn" id="mask-toggle-btn" title="Show or hide balances" aria-label="Show or hide balances">
@@ -1184,7 +1184,7 @@ setTimeout(function(){
 
         <div class="ph" style="margin-top:30px;"><b>Month-end</b></div>
         <button class="btn-primary" id="gen-report-btn">📊 Month report</button>
-        <p class="section-sub" style="margin-top:10px;">Your month as a story: money in and out, how far the salary went, where it went, and Munzo's ideas. ⬇ PDF inside saves it to share.</p>
+        <p class="section-sub" style="margin-top:10px;"></p>
       </div>
     </section>
   </main>
@@ -1210,7 +1210,7 @@ setTimeout(function(){
       <button class="voice-lang" id="voice-lang-btn" aria-label="Voice language">हिंदी</button>
     </div>
     <button class="voice-mic" id="voice-mic" aria-label="Listen again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg></button>
-    <p class="voice-note hide" id="voice-note">Your phone turns speech into text using Google's (or Apple's) speech service. We keep only the text, never the recording.</p>
+    <p class="voice-note hide" id="voice-note">We keep the text, never the recording.</p>
     <textarea id="voice-text" rows="2" placeholder="Say it, like “50 Blinkit” or “dhai sau diye doodh wale ko”"></textarea>
     <div class="voice-chips" id="voice-chips"></div>
     <button class="voice-ok" id="voice-ok" aria-label="Save">✓</button>
@@ -1319,7 +1319,7 @@ setTimeout(function(){
 <div class="sheet-backdrop" id="sms-backdrop">
   <div class="sheet">
     <h3>Paste a bank SMS</h3>
-    <p class="section-sub">Copy the bank's SMS (long-press it in Messages, then Copy) and paste it here. The app never reads your messages by itself.</p>
+    <p class="section-sub">Paste the bank's SMS here.</p>
     <div class="field"><textarea id="sms-text" rows="5" style="width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:14px; background:var(--paper-dim); color:var(--ink); font-size:14px; font-family:inherit; resize:vertical;" placeholder="Dear UPI user A/C X1234 debited by 250.0 on date 07Oct26 trf to SWIGGY Refno 123456789 -SBI"></textarea></div>
     <div class="section-sub" id="sms-note" style="color:var(--debt);"></div>
     <button class="btn-primary" id="sms-read">Read it</button>
@@ -1586,9 +1586,9 @@ setTimeout(function(){
 <div class="sheet-backdrop" id="recon-backdrop">
   <div class="sheet">
     <h3 id="recon-title">Reconcile statement</h3>
-    <p class="section-sub" id="recon-sub">Upload the statement — CSV/Excel export if your bank offers one, or the PDF if that's all you get (common for credit cards). Or paste CSV text below.</p>
+    <p class="section-sub" id="recon-sub">PDF, Excel or CSV from your bank.</p>
     <div class="field"><label>Statement: PDF, Excel, CSV or a screenshot</label><input type="file" id="recon-file" accept=".csv,text/csv,.pdf,application/pdf,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*"></div>
-    <div class="field hide" id="recon-pw-wrap"><label>PDF password</label><input id="recon-pw" type="password" autocomplete="off" placeholder="Often set by the bank, e.g. part of your name and birth date"><p class="section-sub" style="margin-top:6px;">Used on this phone only to open the file. It is never sent anywhere.</p></div>
+    <div class="field hide" id="recon-pw-wrap"><label>PDF password</label><input id="recon-pw" type="password" autocomplete="off" placeholder="Often set by the bank, e.g. part of your name and birth date"><p class="section-sub" style="margin-top:6px;">Stays on this phone.</p></div>
     <div class="field" id="recon-paste-wrap"><label>...or paste CSV text</label><textarea id="recon-paste" placeholder="Date,Description,Debit,Credit&#10;01/09/2026,Swiggy,430,"></textarea></div>
     <button class="btn-primary" id="recon-run">Compare with app</button>
     <div id="recon-results"></div>
@@ -1847,12 +1847,12 @@ setTimeout(function(){
       <button data-v="light"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px; margin-right:6px;"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>Light</button>
     </div>
 
-    <div class="divider-label">Voice entry</div>
-    <div class="seg" id="voice-lang-seg" style="margin-bottom:6px;">
+    <div class="divider-label hide">Voice entry</div>
+    <div class="seg hide" id="voice-lang-seg" style="margin-bottom:6px;">
       <button data-v="hi-IN">हिंदी (Hindi)</button>
       <button data-v="en-IN">English</button>
     </div>
-    <p class="section-sub" style="margin:0 0 6px;">The language you speak in when you tap the mic. Hindi also understands English numbers and shop names.</p>
+    
 
     <div class="divider-label">Munzo</div>
     <div class="card" id="munzo-settings-box" style="margin-bottom:6px;"></div>
@@ -1878,7 +1878,7 @@ setTimeout(function(){
     <div class="admin-only hide eng-sub" id="reads-today-line" style="margin:4px 0 0;"></div>
 
     <div class="divider-label">Name on downloaded PDFs</div>
-    <div class="field" style="margin-bottom:6px;"><label>Printed under the title of the PDFs you download from Insights and People (optional)</label><input id="pdf-name-input" maxlength="90" autocomplete="off" placeholder="e.g. Sharma family, Pune"></div>
+    <div class="field" style="margin-bottom:6px;"><label>Shown on your PDFs (optional)</label><input id="pdf-name-input" maxlength="90" autocomplete="off" placeholder="e.g. Sharma family, Pune"></div>
 
     <div class="divider-label">Recategorise entries</div>
     <div style="display:flex; gap:10px;">
@@ -1894,7 +1894,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-02 · v156-tick-from-3-months</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-10 · v157-lean-screens</p>
   </div>
 </div>
 
@@ -3158,7 +3158,7 @@ function renderReaderUI(force){
   const rows = inboxes.map(i=> `<div class="eng-line"><span style="overflow-wrap:anywhere; min-width:0;">${storyEsc(i.email)}<br><span class="eng-sub" style="${i.state==='reconnect'?'color:var(--debt);':''}">${i.state==='reconnect' ? 'Not being read. Permission has lapsed.' : i.error ? storyEsc(i.error) : ''}</span></span><span style="white-space:nowrap;">${i.state==='reconnect' ? `<button class="link-btn" data-reconnect="1">Connect again</button> · ` : ''}<button class="link-btn" data-disconnect="${storyEsc(i.email)}" style="color:var(--ink-soft);">Disconnect</button></span></div>`).join('');
   const none = isLegacy()
     ? '<div class="eng-sub">The list of connected inboxes appears here after the next check.</div>'
-    : '<div class="eng-sub">No inbox connected yet. Connect the Gmail inbox where your bank\'s alerts arrive, and new transactions appear on Home for you to check and add.</div>';
+    : '<div class="eng-sub">Connect the Gmail where your bank alerts arrive.</div>';
   const lr = readerStatus && readerStatus.lastRun;
   const lastRun = lr ? ` Last time new mail was read${lr.full===true ? ' (full)' : lr.full===false ? ' (quick)' : ''}: ${lr.listed!==undefined ? lr.listed+' listed, ' : ''}${lr.opened} opened, ${lr.notOpened} left unopened${(lr.notices||lr.offers) ? `, ${[lr.notices ? lr.notices+' due reminder'+(lr.notices===1?'':'s') : '', lr.offers ? lr.offers+' offer'+(lr.offers===1?'':'s') : ''].filter(Boolean).join(' and ')} from banks not shown` : ''}.` : '';
   const how = 'Checked 5 times a day (about 9:45 am, 1:45 pm, 5:45 pm, 8:45 pm and 11:45 pm). When every account and card has a confirmed alert address, only mails from those addresses are read, on every check and on Check; nothing else is looked at. Until then, mails from banks’ addresses are read, and on Sunday evening and on Check also mails from other senders with money words (in the first 30 days every mail is looked at on Wednesday and Sunday). A mail is opened only when its sender looks like a bank, card, lender or payment app; any other is opened only if its subject reads like a transaction, and is shown apart for you to check. Offers, loan pitches and due reminders are left out unless they say money actually moved.' + lastRun;
@@ -3173,7 +3173,7 @@ function renderReaderUI(force){
   const fullOnly = (lr && Array.isArray(lr.fullOnlyList)) ? lr.fullOnlyList : [];
   const fullOnlyHtml = fullOnly.length
     ? `<div class="eng-sub" style="margin:16px 0 4px; color:var(--ink);">Found only by the full check</div>
-       <div class="eng-sub" style="margin-bottom:6px;">The quick search would have missed these; the full check found them and they are on Home. Their senders or words will be added to the search.</div>` +
+       <div class="eng-sub" style="margin-bottom:6px;"></div>` +
       fullOnly.map(x=> `<div class="eng-line"><span style="overflow-wrap:anywhere; min-width:0;">${storyEsc(x.subject || 'No subject')}<br><span class="eng-sub">${storyEsc(x.sender || '')} · ${storyEsc(x.inbox || '')}</span></span>${x.amount ? `<span class="maskable" style="white-space:nowrap;">${fmt(x.amount)}</span>` : ''}</div>`).join('')
     : '';
   let extra = fullOnlyHtml + droppedHtml;
@@ -3185,7 +3185,7 @@ function renderReaderUI(force){
     const times = n => n===1 ? 'once' : n===2 ? 'twice' : n+' times';
     const suggestHtml = sugs.length
       ? `<div class="eng-sub" style="margin:16px 0 4px; color:var(--ink);">Suggested</div>
-         <div class="eng-sub" style="margin-bottom:6px;">Worked out from entries you have already saved. Nothing is tied until you confirm.</div>` +
+         <div class="eng-sub" style="margin-bottom:6px;"></div>` +
         sugs.map(g=> `<div class="field" style="margin-bottom:12px;"><label style="overflow-wrap:anywhere; color:var(--ink);">${storyEsc(g.sender)}</label>
           <div class="eng-sub" style="margin-bottom:8px;">Its entries were saved to ${g.picks.map(p=> storyEsc(targetName(p.id))+' '+times(p.n)).join(', and to ')}.${g.bankLike ? ' The address looks like a bank\'s.' : ''}</div>
           <div style="display:flex; gap:8px; align-items:center;"><button class="btn-ghost" data-sugyes="${storyEsc(g.sender)}" style="flex:1; margin:0; padding:10px 12px; color:var(--peri); border-color:var(--peri);">Tie to ${g.picks.map(p=> storyEsc(targetName(p.id))).join(' and ')}</button><button class="link-btn" data-sugno="${storyEsc(g.sender)}" style="color:var(--ink-soft); white-space:nowrap;">Not now</button></div></div>`).join('')
@@ -3195,7 +3195,7 @@ function renderReaderUI(force){
     const tally = u => [u.waiting ? u.waiting+' waiting' : '', u.added ? u.added+' added' : '', u.rejected ? u.rejected+' rejected' : ''].filter(Boolean).join(', ');
     const unmatchedHtml = unmatched.length
       ? `<div class="eng-sub" style="margin:16px 0 4px; color:var(--ink);">New addresses</div>
-         <div class="eng-sub" style="margin-bottom:6px;">Their entries are still offered on Home, marked "new address". If one is your bank, choose its account so its entries go there. If it never sends real transactions, ignore it.</div>` +
+         <div class="eng-sub" style="margin-bottom:6px;">Choose the account, or ignore it.</div>` +
         unmatched.map((u,i)=> `<div class="um-row">
           <div class="um-addr">${storyEsc(u.sender)}<span class="eng-sub"> · ${tally(u)}</span></div>
           <div class="um-actions"><button class="btn-ghost um-reject" data-umignore="${storyEsc(u.sender)}">Reject permanently</button><button class="btn-ghost" data-umopen="${i}">It is my bank</button></div>
@@ -4815,7 +4815,7 @@ function renderRing(){
   // This month's fixed: paid ✓ / waiting
   const rows = d.fixed.slice().sort((a,b)=> (b.paid >= b.budget*0.9) - (a.paid >= a.budget*0.9) || Math.max(b.budget,b.paid) - Math.max(a.budget,a.paid)).slice(0, 5);
   fx.innerHTML = rows.length ? `<div class="home-card"><div class="hc-head"><b>This month’s fixed</b><span style="color:var(--peri); font-size:13.5px;"><span class="maskable">${fmtR(d.reserved)}</span> reserved</span></div>
-    ${rows.map(f=>{ const paid = f.paid > 0 && f.paid >= f.budget * 0.9; return `<div class="fx-row"><div><div>${catEmoji(f.cat)} ${storyEsc(catShort(f.cat))}</div></div>${paid ? `<span class="fx-paid maskable">${fmtR(f.paid)} paid ✓</span>` : `<span class="fx-wait maskable">${fmtR(Math.max(0, f.budget - f.paid))} waiting</span>`}</div>`; }).join('')}<div style="height:6px;"></div></div>` : '';
+    ${rows.map(f=>{ const paid = f.paid > 0 && f.paid >= f.budget * 0.9; return `<div class="fx-row"><div><div>${catEmoji(f.cat)} ${storyEsc(catShort(f.cat))}</div></div>${paid ? `<span class="fx-paid maskable">${fmtR(f.paid)} paid</span>` : `<span class="fx-wait maskable">${fmtR(Math.max(0, f.budget - f.paid))} waiting</span>`}</div>`; }).join('')}<div style="height:6px;"></div></div>` : '';
 }
 
 function ringCountsIncome(cat){ const b = (state.budget||[]).find(x=> x.cat === cat); return !(b && b.ringIncome === false); }
@@ -5011,6 +5011,7 @@ function renderHomeJars(){
 }
 // B2: mood line from the budget pace, and what is owed each way
 function homeMood(){
+  if(Date.now() - OPENED_AT > ONCE_MS) return null; // v157: shown once on opening
   const regs = regularBudgets().filter(b=> (b.budget||0) >= 10);
   if(!regs.length) return null;
   const B = regs.reduce((a,b)=> a + b.budget, 0), S = regs.reduce((a,b)=> a + (b.actual||0), 0);
@@ -5134,11 +5135,11 @@ function renderAutoAdded(){
   const list = (state.transactions||[]).filter(t=> t.autoAdded && new Date(t.autoAdded).getTime() >= since).sort((a,b)=> new Date(b.autoAdded) - new Date(a.autoAdded)).slice(0, 20);
   if(!list.length){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div class="divider-label" style="margin-top:18px;">✨ Added for you in the last 7 days</div><div class="card">${list.map(t=> `<div class="tx-item"><div class="chip-icon">${catEmoji(t.category)}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(t.payee||'')}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))} · ${storyEsc(txShortCat(t.category))}</div><button class="link-btn" data-undoauto="${t.id}" type="button" style="margin-top:2px;">Undo</button></div></div>`).join('')}</div>
-    <p class="section-sub" style="margin:6px 2px 0;">Added by itself: the last 3 from the same payee on the same account went to the same category. Undo puts it back to check and stops it for that payee.</p>`;
+    <p class="section-sub" style="margin:6px 2px 0;">Added for you. Undo to check it yourself.</p>`;
   wrap.querySelectorAll('[data-undoauto]').forEach(b=> b.addEventListener('click', ()=> undoAutoAdd(b.dataset.undoauto)));
 }
 function autoAddedToday(){ const d = new Date(); d.setHours(0,0,0,0); return (state.transactions||[]).filter(t=> t.autoAdded && new Date(t.autoAdded) >= d).length; }
-function swipeTipHtml(){ return '<div class="hr-swipe-tip">← Swipe left to add · swipe right if it’s not a transaction →</div>'; }
+function swipeTipHtml(){ return (state.importOutcomes||[]).length < 5 ? '<div class="hr-swipe-tip">← Swipe left to add · swipe right if it’s not a transaction →</div>' : ''; } // v157: only for the first 5 entries a household reviews
 // v131: what the reader suggests for a fetched entry, from the household's own past entries.
 // (1) A category must fit the amount: if this category has never seen anything near it
 //     (4× its biggest in 6 months, and ₹2,000+), no category is picked and the row says why.
@@ -5239,17 +5240,22 @@ function wireReviewRows(box){
     wireSwipe2(row, ()=>{ const it = (state.pendingImports||[]).find(p=> p.id === id); if(it && quickOk(it)) quickAcceptImport(id); else { const sl = row.querySelector('.hr-slide'); sl.style.transform = ''; row.classList.remove('sw-l'); openReviewImport(id); } }, ()=> swipeDismissImport(id));
   });
 }
+var ONCE_MS = 6000, OPENED_AT = Date.now(), caughtAt = 0; // v157: mood line and All caught up show once, then go
+setTimeout(()=>{ try{ render(); }catch(e){} }, ONCE_MS + 200);
 function renderHomeReview(items, otherCount, possibleCount){
   const wrap = document.getElementById('home-review-wrap'); if(!wrap) return;
-  if(!pendingFresh){ // v148: until the cloud has answered and entries were added by themselves
-    wrap.innerHTML = `<div class="home-card caught-card" id="checking-card" style="display:flex;"><div class="big">🔄</div><div class="name">Getting your latest entries…</div><div class="sub">Checking what came in since you last opened.</div></div>`;
-    return;
-  }
+  // v157 (D-10Dec-6): no "Getting your latest entries…" card. What this phone already has is shown at once;
+  // until the cloud has answered, entries about to be added by themselves are held back and "All caught up" waits.
+  if(!pendingFresh){ items = items.filter(it=>{ try{ return !autoAddOk(it); }catch(e){ return true; } }); if(!(items.length + otherCount + possibleCount)){ wrap.innerHTML = ''; return; } }
   const n = items.length + otherCount + possibleCount;
+  if(n) caughtAt = 0;
   const empty = document.getElementById('review-empty'); if(empty) empty.classList.toggle('hide', n > 0);
   if(!n){
     const show = readerOn() || (state.importOutcomes||[]).length > 0;
-    wrap.innerHTML = show ? `<div class="home-card caught-card" id="caught-card" style="display:flex;"><div class="big">✅</div><div class="name">All caught up</div><div class="sub">Every bank alert is sorted. Nothing to do.</div>${autoAddedToday() ? `<button class="link-btn" id="auto-line" type="button" style="margin-top:6px;">✨ ${autoAddedToday()} added for you today · See</button>` : ''}</div>` : '';
+    // v157: "All caught up" shows once for a few seconds, then only the added-for-you line stays
+    if(show && !caughtAt){ caughtAt = Date.now(); setTimeout(()=>{ try{ render(); }catch(e){} }, ONCE_MS + 100); }
+    const once = Date.now() - caughtAt <= ONCE_MS;
+    wrap.innerHTML = !show ? '' : !once ? (autoAddedToday() ? `<button class="link-btn" id="auto-line" type="button" style="margin:6px 0;">✨ ${autoAddedToday()} added for you today · See</button>` : '') : `<div class="home-card caught-card" id="caught-card" style="display:flex;"><div class="big">✅</div><div class="name">All caught up</div>${autoAddedToday() ? `<button class="link-btn" id="auto-line" type="button" style="margin-top:6px;">✨ ${autoAddedToday()} added for you today · See</button>` : ''}</div>`;
     { const al = document.getElementById('auto-line'); if(al) al.addEventListener('click', ()=> openFullscreen('review-page')); }
     if(document.getElementById('review-page').classList.contains('open') && !autoAddedToday()) closeFullscreen('review-page');
     return;
@@ -5518,6 +5524,8 @@ function userNote(r){ return String(r||'').split(' · ').map(x=> x.trim()).filte
 function sysNoteParts(r){ return String(r||'').split(' · ').map(x=> x.trim()).filter(x=> x && SYS_NOTE.test(x)); }
 function noteHtml(r, cls){ const n = userNote(r); return n ? `<div class="${cls||'tx-note'}">✎ ${storyEsc(n)}</div>` : ''; }
 // C3: a short line of context per person, and the WhatsApp reminder
+// v157: the Edit · Fix balance links show on a phone's first 5 openings of the app, then live on the account's own page
+function acctLinksShown(){ try{ if(!acctLinksShown.n){ acctLinksShown.n = (parseInt(localStorage.getItem('fa-acct-links')||'0',10) || 0) + 1; localStorage.setItem('fa-acct-links', String(acctLinksShown.n)); } return acctLinksShown.n <= 5; }catch(e){ return true; } }
 function personContext(id){
   const es = state.personLedger.filter(e=> e.personId === id).sort((a,b)=> new Date(b.ts) - new Date(a.ts));
   const paidForMe = es.filter(e=> e.type === 'received' && e.category && e.category !== BORROWED);
@@ -5797,7 +5805,7 @@ function renderBalanceNeeded(){
   if(!list.length){ wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div class="card queue-card" style="margin-bottom:14px;">
     <div class="name" style="font-weight:600;">Add today\u2019s balance</div>
-    <div class="eng-sub" style="margin:4px 0 6px;">So the app shows the right money in each account. For a card, enter what is due today.</div>
+    <div class="eng-sub" style="margin:4px 0 6px;">For a card, enter what is due today.</div>
     ${list.map(x=> `<div class="eng-line"><span>${storyEsc(x.a.name)}</span><button class="link-btn" data-needbal="${storyEsc(x.a.id)}" data-iscard="${x.card?1:0}">Set</button></div>`).join('')}
   </div>`;
   wrap.querySelectorAll('[data-needbal]').forEach(b=> b.addEventListener('click', ()=> openAdjustBalance(b.getAttribute('data-needbal'), b.getAttribute('data-iscard') === '1')));
@@ -5901,7 +5909,7 @@ function renderAll(){
       <div class="chip-icon">${acctGlyph(item)}</div>
       <div class="al-body"><div class="al-name">${item.name}</div><div class="al-tag">${last4?'•••• '+last4:(item.tag||'')}${isCard?' · amount due':''}</div></div>
       <div class="al-right"><div class="al-amt maskable ${tone}">${fmt(value)}</div>
-        <div class="al-links"><button data-editacct="${item.id}" data-editiscard="${isCard?1:0}">Edit</button><i>·</i><button data-adjust="${item.id}" data-adjiscard="${isCard?1:0}">Fix balance</button></div></div>
+        ${acctLinksShown() ? `<div class="al-links"><button data-editacct="${item.id}" data-editiscard="${isCard?1:0}">Edit</button><i>·</i><button data-adjust="${item.id}" data-adjiscard="${isCard?1:0}">Fix balance</button></div>` : ''}</div>
     </div>`;
   };
   document.getElementById('wallet-carousel').innerHTML =
@@ -5936,7 +5944,7 @@ function renderAll(){
     return `<div class="person-block">
       <div class="pp-row">
         <div class="pp-ini" data-toggleperson="${p.id}">${storyEsc((p.name||'?').trim().charAt(0).toUpperCase())}</div>
-        <div class="pp-body" data-toggleperson="${p.id}"><div class="name">${storyEsc(p.name)}${chevron}</div><div class="sub">${storyEsc(personContext(p.id))}</div></div>
+        <div class="pp-body" data-toggleperson="${p.id}"><div class="name">${storyEsc(p.name)}${chevron}</div></div>
         <div class="pp-right">${settled
           ? `<button class="pill-btn sm" data-reopenperson="${p.id}">Reopen</button>`
           : `<div class="amt maskable ${bal<0?'out':'in'}" data-person="${p.id}" style="cursor:pointer;">${fmtR(Math.abs(bal))}</div>${Math.abs(bal)<0.5 ? `<button class="pill-btn sm" data-settleperson="${p.id}">Settle</button>` : bal > 0 ? `<button class="pp-act" data-remind="${p.id}">Remind</button>` : `<button class="pp-act" data-payback="${p.id}">Pay back</button>`}`
@@ -8264,7 +8272,7 @@ function renderInsightsExtras(p){
       if(rows.length){
         const monthName = anchor.toLocaleDateString('en-IN',{month:'long'});
         vsEl.innerHTML = `<div class="ph" style="margin-top:30px;"><b>${monthName} against the usual</b></div>
-          <p class="section-sub" style="margin-top:-4px;">Usual = the average of the ${prev.length===1 ? 'month' : prev.length+' months'} before. Biggest changes first.</p>
+          <p class="section-sub" style="margin-top:-4px;"></p>
           ${rows.map(r=> `<div class="ins-row"><span class="l">${storyEsc(storyCatLabel(r.cat))}${isLumpyCat(r.cat) ? '<small>Lumpy annual bills</small>' : ''}<small>usual <span class="maskable">${fmt(r.usual)}</span></small></span>
             <span class="r"><span class="maskable">${fmt(r.now)}</span><small style="color:${r.diff>0?'var(--debt)':'var(--sage)'};"><span class="maskable">${fmt(Math.abs(r.diff))}</span> ${r.diff>0?'more':'less'}</small></span></div>`).join('')}`;
       }
@@ -8291,7 +8299,7 @@ function renderInsightsExtras(p){
     const avg = vals.slice(0,5).filter(v=>v>0);
     const avgTxt = avg.length ? `The ${avg.length} month${avg.length===1?'':'s'} before averaged <span class="maskable">${fmt(avg.reduce((a,b)=>a+b,0)/avg.length)}</span>.` : '';
     trEl.innerHTML = `<div class="ph" style="margin-top:30px;"><b>Last six months</b></div>
-      <p class="section-sub" style="margin-top:-4px;">Spending each month, investments not counted. Tap a bar for its amount.</p>
+      <p class="section-sub" style="margin-top:-4px;"></p>
       <div class="ins-trend"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spending in each of the last six months">
         <line x1="0" x2="${W}" y1="${H-padB}" y2="${H-padB}" style="stroke:var(--line); stroke-width:1;"/>${bars}</svg></div>
       <div class="ins-note" id="ins-trend-note">${avgTxt}</div>`;
@@ -8313,7 +8321,7 @@ function renderInsightsExtras(p){
   const top = Object.values(groups).sort((a,b)=> b.total - a.total).slice(0, 8);
   if(top.length){
     const maxP = top[0].total;
-    pyEl.innerHTML = `<div class="ph" style="margin-top:30px;"><b>Where the money went</b></div>
+    pyEl.innerHTML = ''; if(0) pyEl.innerHTML = `<div class="ph" style="margin-top:30px;"><b>Where the money went</b></div>
       <p class="section-sub" style="margin-top:-4px;">Who you paid most in ${storyEsc(p.main)}, investments not counted.</p>
       ${top.map(g=> `<div class="ins-row"><span class="l" style="flex:1;">${storyEsc(g.name)}<small>${g.n} payment${g.n===1?'':'s'}</small><div class="ins-bar"><div style="width:${(g.total/maxP*100).toFixed(1)}%"></div></div></span><span class="r maskable">${fmt(g.total)}</span></div>`).join('')}`;
   } else pyEl.innerHTML = '';
@@ -8607,7 +8615,7 @@ function renderBudgetPage(keepTypedValues, change){
   const specials = state.budget.filter(b=>b.special);
   document.getElementById('bp-special-wrap').innerHTML = specials.length
     ? `<div class="divider-label">One-time (no budget)</div>
-       <p class="section-sub">Tap one to rename it or give it a budget. With a budget it moves up into the regular list.</p>
+       <p class="section-sub"></p>
        <div class="card">${specials.map(b=>
         `<div class="row" data-bpedit="${storyEsc(b.cat)}" style="cursor:pointer;"><div class="name">${storyEsc(b.cat)} <span class="bp-pencil">✎</span></div><div class="amt maskable">${fmt(b.actual)}<span style="font-size:11px; font-weight:500; color:var(--ink-soft);"> this month</span></div></div>`).join('')}</div>`
     : '';
@@ -9229,7 +9237,7 @@ function renderAcctStatement(targetId, isCard){
   // Upload statement, always here for every bank account and card (not Cash Wallet or the sinking fund)
   if(targetId !== 'cash_wallet' && targetId !== 'sinking_fund'){
     document.getElementById('acctstatement-hero').insertAdjacentHTML('beforeend', `<button class="btn-ghost stmt-upload-btn" id="acctstatement-upload-btn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>Upload statement</button>
-      <div class="eng-sub" style="text-align:center; margin:6px 0 4px;">PDF, Excel, CSV or a screenshot from your bank. Last month's and this month's entries (from ${stmtFromLabel()}) that are not in the app go to Home for you to check.</div>`);
+      <div class="eng-sub" style="text-align:center; margin:6px 0 4px;">New entries from ${stmtFromLabel()} go to Home to check.</div>`);
     document.getElementById('acctstatement-upload-btn').addEventListener('click', ()=> openStatementImport(targetId));
   }
 
@@ -9850,7 +9858,7 @@ document.getElementById('recon-run').addEventListener('click', async ()=>{
       renderReconResults(matchStatementRows(parsed.stRows, parsed.lastBalance));
     }catch(e){
       console.error('PDF reconciliation failed', e);
-      resultsEl.innerHTML = '<p class="status-note">Could not read that PDF — it may be a scanned image rather than real text, or password-protected. If it keeps failing, try the CSV/Excel export instead if your bank offers one.</p>';
+      resultsEl.innerHTML = '<p class="status-note">Could not read that PDF. Try the Excel or CSV file.</p>';
     }
   };
 
@@ -10599,7 +10607,7 @@ function transferPairsHtml(pairs){
   };
   const yes = pr=> pr.kind==='both' ? 'Add as transfer' : pr.kind==='transfer' ? 'Same transfer' : 'Make it a transfer';
   return `<div class="card queue-card" id="transfer-pairs" style="margin-bottom:16px;">
-    <div class="row"><div><div class="name"><span class="q-dot" style="background:var(--peri);"></span>${pairs.length} transfer${pairs.length>1?'s':''} between your accounts?</div><div class="sub">Same amount out of one account and into another. A transfer is not spending.</div></div></div>
+    <div class="row"><div><div class="name"><span class="q-dot" style="background:var(--peri);"></span>${pairs.length} transfer${pairs.length>1?'s':''} between your accounts?</div><div class="sub"></div></div></div>
     ${pairs.map((pr,i)=>`<div class="row" style="align-items:flex-start; gap:10px;">
       <div style="min-width:0; flex:1;">
         <div class="name">${storyEsc(targetName(pr.from))} → ${storyEsc(targetName(pr.to))}</div>
@@ -10812,7 +10820,7 @@ function renderPendingReview(){
   const items = all.filter(i=> !i.possible && !pairedIds.has(i.id));
   try{ renderHomeReview(items, pairs.length + spokenMatches.length, possibles.length); }catch(e){ console.warn('Home review', e); }
   const possibleHtml = possibles.length ? `<div class="card queue-card" style="margin-bottom:16px;">
-    <div class="row" id="possible-toggle" style="cursor:pointer;"><div><div class="name">${possibles.length} possible transaction${possibles.length>1?'s':''} from other senders</div><div class="sub">Not from a bank, card or payment app address. Add one only if it is real.</div></div><span class="link-btn">${possibleOpen ? 'Hide' : 'Show'}</span></div>
+    <div class="row" id="possible-toggle" style="cursor:pointer;"><div><div class="name">${possibles.length} possible transaction${possibles.length>1?'s':''} from other senders</div><div class="sub"></div></div><span class="link-btn">${possibleOpen ? 'Hide' : 'Show'}</span></div>
     ${possibleOpen ? possibles.map(it=> `<div class="row" data-reviewimport="${it.id}" style="cursor:pointer;"><div style="min-width:0;"><div class="name">${storyEsc(it.payee)}</div><div class="sub" style="overflow-wrap:anywhere;">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${storyEsc(it.sender||'')}</div></div><div style="text-align:right;"><div class="amt ${it.type==='income'?'pos':'neg'}">${fmt(it.amount)}</div><div class="sub" style="font-size:10.5px; color:var(--peri);">to check</div></div></div>`).join('') : ''}
   </div>` : '';
   if(!items.length){
@@ -10925,9 +10933,12 @@ function renderReviewChips(imp){
   }
 
   const catOptions = riSelectedType==='income' ? state.budget.filter(b=>b.income).map(b=>b.cat) : state.budget.filter(b=>!b.income).map(b=>b.cat);
-  const cats = [...new Set([...catOptions, OTHER_EXPENSE_CAT])];
+  const cats0 = [...new Set([...catOptions, OTHER_EXPENSE_CAT])];
+  // v157: the categories this household picks most (last 3 months) come first; ties keep the budget's order
+  const used = {}; const since = Date.now() - 92*86400000; state.transactions.forEach(t=>{ if(t.category && new Date(t.ts).getTime() >= since) used[t.category] = (used[t.category]||0) + 1; });
+  const cats = cats0.map((c,i)=> [c,i]).sort((a,b)=> (used[b[0]]||0) - (used[a[0]]||0) || a[1] - b[1]).map(x=> x[0]);
   if(riSelectedCat && !cats.includes(riSelectedCat)) riSelectedCat = null;
-  if(!riSelectedCat && !(imp._guess && imp._guess.unfit)) riSelectedCat = cats.includes(imp.category) ? imp.category : cats[0];
+  if(!riSelectedCat && !(imp._guess && imp._guess.unfit)) riSelectedCat = cats.includes(imp.category) ? imp.category : cats0[0];
   const baseLabels = cats.map(c => c.split(' (')[0].split(',')[0]);
   document.getElementById('ri-cat-grid').innerHTML = cats.map((c,i)=>{
     const meta = catMeta(c);
@@ -11335,9 +11346,9 @@ function renderEngineReport(){
       </div>${r.auto ? `<div class="eng-sub" style="margin-top:8px;">${r.auto} more rejected automatically by the reader</div>` : ''}${r.setAside ? `<div class="eng-sub" style="margin-top:8px;">${r.setAside} set aside, from addresses you ignore</div>` : ''}
     </div>`).join('');
   const ruleHtml = !isLegacy()
-    ? `<div class="card"><div class="eng-sub">First the sender: a mail is opened when its address looks like a bank, card, lender or payment app (or you have tied it to an account). Then the mail itself: it becomes an entry only if it says money moved. Any other mail is opened only if its subject reads like a transaction, and is shown apart as possible.</div></div>`
+    ? `<div class="card"><div class="eng-sub">Only mails from banks and card companies are read.</div></div>`
     : `<div class="card">
-      <div class="eng-sub" style="margin-bottom:10px;">On: first the sender, then the mail. A mail is opened when its address looks like a bank, card, lender or payment app, and a bank's own address decides the account. Any other mail is opened only if its subject reads like a transaction, and is shown apart as possible. Off: every mail is read and the account is worked out from its text, as before.</div>
+      <div class="eng-sub" style="margin-bottom:10px;">Only mails from banks and card companies are read.</div>
       <div class="seg" id="engine-rule-seg">
         <button data-v="on" class="${engineRuleOn===true?'on':''}" ${engineRuleOn===null?'disabled':''}>On</button>
         <button data-v="off" class="${engineRuleOn===false?'on':''}" ${engineRuleOn===null?'disabled':''}>Off</button>
@@ -11371,7 +11382,7 @@ function renderEngineReport(){
      ${skippedHtml}
      <div class="divider-label">Marked not a transaction by you — ${d.notReal.length}</div>${notRealHtml}
      ${d.autoList.length ? `<div class="divider-label">Rejected by the reader itself — ${d.autoList.length}</div>
-       <div class="card"><div class="eng-sub" style="margin-bottom:4px;">From addresses not tied to any account: the same amount and name was rejected three times before. A bank address tied to an account is never rejected this way. If one is real, put it back for review.</div>${d.autoList.slice(0,SHOW).map(x=>`<div class="eng-line"><span style="overflow-wrap:anywhere; min-width:0;">${storyEsc(x.payee||'Unknown')}<br><span class="eng-sub">${shortDate(x.ts)} · ${x.type==='income'?'credit':'debit'} · ${storyEsc(x.sourceEmail||'')}${x.sender ? ' · from '+storyEsc(x.sender) : ''}</span></span><span style="text-align:right; white-space:nowrap;"><span class="maskable">${fmt(x.amount||0)}</span><br><button class="link-btn" data-putback="${storyEsc(x.id)}">Put back</button></span></div>`).join('')}</div>` : ''}
+       <div class="card"><div class="eng-sub" style="margin-bottom:4px;">Rejected 3 times before. Put back if real.</div>${d.autoList.slice(0,SHOW).map(x=>`<div class="eng-line"><span style="overflow-wrap:anywhere; min-width:0;">${storyEsc(x.payee||'Unknown')}<br><span class="eng-sub">${shortDate(x.ts)} · ${x.type==='income'?'credit':'debit'} · ${storyEsc(x.sourceEmail||'')}${x.sender ? ' · from '+storyEsc(x.sender) : ''}</span></span><span style="text-align:right; white-space:nowrap;"><span class="maskable">${fmt(x.amount||0)}</span><br><button class="link-btn" data-putback="${storyEsc(x.id)}">Put back</button></span></div>`).join('')}</div>` : ''}
      ${repeatsHtml}
      <div class="divider-label">What the reader has learned so far</div>${learnedHtml}`;
   document.querySelectorAll('#engine-body [data-putback]').forEach(b=> b.addEventListener('click', ()=> putBackAutoRejected(b.getAttribute('data-putback'))));
@@ -12978,7 +12989,7 @@ function renderReminderSettings(){
   else if(s === 'blocked') note = 'Notifications are blocked for this site. Allow them in the browser\'s site settings, then turn reminders on here.';
   else if(s === 'no') note = 'This browser cannot show reminders. Use Chrome, or the app installed on your phone.';
   box.innerHTML = seg
-    + `<p class="section-sub" style="margin:-2px 0 10px;">A nudge only when bank entries are waiting for you. Never shows amounts or names.</p>`
+    + `<p class="section-sub" style="margin:-2px 0 10px;">Only when bank entries are waiting.</p>`
     + (note ? `<p class="section-sub rem-note">${note}</p>` : '')
     + (p.on ? `<label class="mz-tog" style="border-top:none;"><span>☀️ Daytime<br><small style="color:var(--ink-soft);">10 AM and 2 PM</small></span><input type="checkbox" data-remtog="morning" ${p.morning ? 'checked' : ''}></label>`
       + `<label class="mz-tog"><span>🌙 Evening<br><small style="color:var(--ink-soft);">6 PM and 9 PM</small></span><input type="checkbox" data-remtog="evening" ${p.evening ? 'checked' : ''}></label>`
@@ -13050,7 +13061,7 @@ function renderMunzoSettings(){
   const seg = (k, opts)=> `<div class="seg" data-mzpref="${k}" style="margin-bottom:8px;">${opts.map(([v, l])=> `<button data-v="${v}" class="${String(p[k]) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   const tog = (k, l)=> `<label class="mz-tog"><span>${l}</span><input type="checkbox" data-mztog="${k}" ${p[k] ? 'checked' : ''}></label>`;
   box.innerHTML = seg('mode', [['on','On'],['quiet','Quiet'],['off','Off']])
-    + `<p class="section-sub" style="margin:-2px 0 10px;">Quiet: faces only, no bubbles. At most 2 bubbles a day.</p>`
+    + `<p class="section-sub" style="margin:-2px 0 10px;"></p>`
     + seg('lang', [['hinglish','Hinglish'],['en','English'],['hi','हिंदी']])
     + tog('celebrations', 'Celebrations (salary day)') + tog('lessMotion', 'Less motion') + tog('rounded', 'Rounded numbers (₹31.7k)') + tog('sounds', 'Sounds');
   box.querySelectorAll('[data-mzpref] button').forEach(b=> b.addEventListener('click', ()=>{ mzSetPref(b.parentElement.dataset.mzpref, b.dataset.v); renderMunzoSettings(); }));
@@ -13190,7 +13201,7 @@ function monthReportHtml(y, m){
     const head = better.length ? `<div class="mr-munzo"><img src="${MZ_FULL('jar')}" alt=""><div class="bub">${better.length} categor${better.length === 1 ? 'y' : 'ies'} cheaper than ${pmName} — ${mrK(-better.reduce((s, [,x])=> s + x, 0))} saved! 🙌</div></div>` : '';
     cmp = `<div class="mr-card"><div class="mr-h">📊 Against ${pmName}</div><div class="mr-sub">Everyday spending: ${mrK(d.tSpend)} now, ${mrK(prev.tSpend)} then.</div>${head}
       <div class="mr-cmp">${[...better.slice(0, 3), ...worse.slice(0, 3)].map(([k, x])=> `<div class="row"><span>${catEmoji(k)}</span><span class="nm">${storyEsc(catShort(k))}</span><span class="ch ${x < 0 ? 'down' : 'up'}">${x < 0 ? '▼ ' + mrK(-x) + ' less' : '▲ ' + mrK(x) + ' more — take a look'}</span></div>`).join('')}</div></div>
-      <div class="mr-card"><div class="mr-h">🧭 A plan for next month</div><div class="mr-sub">Based on your last ${prevs.length + 1} months; the big everyday categories trimmed by 5%, fixed ones kept.</div>
+      <div class="mr-card"><div class="mr-h">🧭 A plan for next month</div><div class="mr-sub">From your last ${prevs.length + 1} months.</div>
       <table class="mr-plan"><tr><th>Category</th><th style="text-align:right">This month</th><th style="text-align:right">Suggested</th></tr>${mrPlan(d, prevs).map(r=> `<tr><td>${catEmoji(r.cat)} ${storyEsc(catShort(r.cat))}</td><td class="n">${mrK(r.now)}</td><td class="s">${mrK(r.sug)}</td></tr>`).join('')}</table></div>`;
   }
   const ideas = mrIdeas(d, hasPrev ? prev : null, abc);
@@ -13199,14 +13210,14 @@ function monthReportHtml(y, m){
     <div class="s">${d.count} entries · ${ok ? 'a month that closed in the green' : d.tSalary ? 'a month that leaned on investments' : 'your month at a glance'}</div>
     <div class="pills"><span class="mr-pill">In ${mrK(d.tIncome)}</span><span class="mr-pill">Out ${mrK(d.tOut)}</span>${d.tInvest ? `<span class="mr-pill">Invested ${mrK(d.tInvest)}</span>` : ''}</div>
     <img src="${MZ_FULL('wave')}" alt=""></div>
-  <div class="mr-card"><div class="mr-h">💰 Money in vs money out</div><div class="mr-sub">Inner ring: the big groups. Outer ring: the categories inside them.</div>
+  <div class="mr-card"><div class="mr-h">💰 Money in vs money out</div><div class="mr-sub"></div>
     <div class="mr-donuts"><div class="mr-dn"><div class="t">Income</div>${mrDonut(inc.layers, inc.outer, d.tIncome, 'IN', mrK(d.tIncome))}<div class="mr-leg">${inc.leg}</div></div>
     <div class="mr-dn"><div class="t">Expense</div>${mrDonut(exp.layers, exp.outer, d.tOut, 'OUT', mrK(d.tOut))}<div class="mr-leg">${exp.leg}</div></div></div></div>
   <div class="mr-card"><div class="mr-h">🧮 How far your salary went</div><div class="mr-sub">Salary ${mrK(d.tSalary)}${d.tOther ? ` · other income ${mrK(d.tOther)} not counted here` : ''}</div>
     <div class="mr-cov"><div class="lbl"><span>Expenses used</span><b>${covSpend}% of salary</b></div><div class="mr-bar"><i style="width:${Math.min(100, covSpend)}%; background:linear-gradient(90deg,#F2994A,#F6B26B);"></i>${covSpend > 100 ? '<span class="over" style="width:6%"></span>' : ''}</div></div>
     <div class="mr-cov"><div class="lbl"><span>Expenses + investments used</span><b>${covAll}% of salary</b></div><div class="mr-bar"><i style="width:${Math.min(100, covAll)}%; background:linear-gradient(90deg,#F2994A ${covAll ? Math.round(covSpend / covAll * 100) : 0}%,#2BB673 ${covAll ? Math.round(covSpend / covAll * 100) : 0}%);"></i>${covAll > 100 ? '<span class="over" style="width:8%"></span>' : ''}</div></div>
     ${verdict}</div>
-  ${abc ? `<div class="mr-card"><div class="mr-h">🍰 Where the spending went</div><div class="mr-sub">Investments, SIPs and home-loan EMI left out — they build what you own.</div>
+  ${abc ? `<div class="mr-card"><div class="mr-h">🍰 Where the spending went</div><div class="mr-sub">Investments not counted.</div>
     <div class="mr-stack">${[['A', abc.sA], ['B', abc.sB], ['C', abc.sC]].filter(([, v])=> v > 0).map(([k, v])=> `<span style="width:${v / abc.total * 100}%; background:${MR_COL[k]}"></span>`).join('')}</div>
     <div class="mr-abc">${band('A', 'The big few', 'Where most of the money goes', abc.A, abc.pA, abc.sA)}${band('B', 'The steady middle', 'Regular, worth a monthly glance', abc.B, abc.pB, abc.sB)}${band('C', 'The small stuff', "Many little things — don't sweat these", abc.C, abc.pC, abc.sC)}</div></div>` : ''}
   ${cmp}
