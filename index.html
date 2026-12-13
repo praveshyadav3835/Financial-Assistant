@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-13 · v168-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-13 · v169-clean</p>
   </div>
 </div>
 
@@ -3024,7 +3024,7 @@ function renderReaderUI(force){
     : '<div class="eng-sub">Connect the Gmail where your bank alerts arrive.</div>';
   const lr = readerStatus && readerStatus.lastRun;
   const lastRun = lr ? ` Last time new mail was read${lr.full===true ? ' (full)' : lr.full===false ? ' (quick)' : ''}: ${lr.listed!==undefined ? lr.listed+' listed, ' : ''}${lr.opened} opened, ${lr.notOpened} left unopened${(lr.notices||lr.offers) ? `, ${[lr.notices ? lr.notices+' due reminder'+(lr.notices===1?'':'s') : '', lr.offers ? lr.offers+' offer'+(lr.offers===1?'':'s') : ''].filter(Boolean).join(' and ')} from banks not shown` : ''}.` : '';
-  const how = 'Checked 5 times a day (about 9:45 am, 1:45 pm, 5:45 pm, 8:45 pm and 11:45 pm). When every account and card has a confirmed alert address, only mails from those addresses are read, on every check and on Check; nothing else is looked at. Until then, mails from banks’ addresses are read, and on Sunday evening and on Check also mails from other senders with money words (in the first 30 days every mail is looked at on Wednesday and Sunday). A mail is opened only when its sender looks like a bank, card, lender or payment app; any other is opened only if its subject reads like a transaction, and is shown apart for you to check. Offers, loan pitches and due reminders are left out unless they say money actually moved.' + lastRun;
+  const how = 'Checked 5 times a day (about 9:45 am, 1:45 pm, 5:45 pm, 8:45 pm and 11:45 pm). Only mails from banks’ and card companies’ alert addresses are read. When every account and card has a confirmed alert address, only those addresses are read. Other mail is not opened. Offers, loan pitches and due reminders are left out unless they say money actually moved.' + lastRun;
   const dropped = (lr && Array.isArray(lr.dropped)) ? lr.dropped : [];
   const droppedHtml = (lr && (dropped.length || lr.alreadyRead!==undefined))
     ? `<div class="eng-sub" style="margin:16px 0 4px; color:var(--ink);">Opened, not added — last check</div>
