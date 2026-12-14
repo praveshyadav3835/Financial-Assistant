@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v173-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v174-clean</p>
   </div>
 </div>
 
@@ -3733,7 +3733,7 @@ function openBudgetDetail(cat){
   const rowsHtml = catTx.map(t=>`
     <div class="tx-item" data-editbudgettx="${t.id}" style="cursor:pointer;">
       <div class="chip-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div>
-      <div class="tx-body"><div class="tx-top"><span class="tx-title">${t.payee}</span><span class="tx-amt ${t.type==='income'?'pos':'neg'} maskable">${t.type==='income'?'+':''}${fmt(t.type==='income' ? t.amount : spendOf(t))}</span></div>
+      <div class="tx-body"><div class="tx-top"><span class="tx-title">${shownName(t)}</span><span class="tx-amt ${t.type==='income'?'pos':'neg'} maskable">${t.type==='income'?'+':''}${fmt(t.type==='income' ? t.amount : spendOf(t))}</span></div>
       <div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)}${t.forWhom==='split' ? ' · your share of ' + fmt(t.amount) : ''}</div>${noteHtml(t.remarks)}</div>
     </div>`).join('') +
     catPeople.map(e=>{
@@ -4813,7 +4813,7 @@ function renderAutoAdded(){
   const since = Date.now() - 7*86400000;
   const list = (state.transactions||[]).filter(t=> t.autoAdded && new Date(t.autoAdded).getTime() >= since).sort((a,b)=> new Date(b.autoAdded) - new Date(a.autoAdded)).slice(0, 20);
   if(!list.length){ wrap.innerHTML = ''; return; }
-  wrap.innerHTML = `<div class="divider-label" style="margin-top:18px;">✨ Added for you in the last 7 days</div><div class="card">${list.map(t=> `<div class="tx-item"><div class="chip-icon">${catEmoji(t.category)}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(t.payee||'')}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))} · ${storyEsc(txShortCat(t.category))}</div><button class="link-btn" data-undoauto="${t.id}" type="button" style="margin-top:2px;">Undo</button></div></div>`).join('')}</div>
+  wrap.innerHTML = `<div class="divider-label" style="margin-top:18px;">✨ Added for you in the last 7 days</div><div class="card">${list.map(t=> `<div class="tx-item"><div class="chip-icon">${catEmoji(t.category)}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(t))}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))} · ${storyEsc(txShortCat(t.category))}</div><button class="link-btn" data-undoauto="${t.id}" type="button" style="margin-top:2px;">Undo</button></div></div>`).join('')}</div>
     <p class="section-sub" style="margin:6px 2px 0;">Added for you. Undo to check it yourself.</p>`;
   wrap.querySelectorAll('[data-undoauto]').forEach(b=> b.addEventListener('click', ()=> undoAutoAdd(b.dataset.undoauto)));
 }
@@ -4880,6 +4880,8 @@ function accountTwin(cat, acct, type){
 }
 function patternWords(p){ return `Like ${p.n} before · ${fmtRange(p.lo, p.hi)} · ${p.part}`; }
 function fmtRange(lo, hi){ const r = v=> '₹' + Math.round(v).toLocaleString('en-IN'); return lo === hi ? r(lo) : r(lo) + '–' + Math.round(hi).toLocaleString('en-IN'); }
+function shownName(x){ return (x && (x.merchant || x.payee)) || ''; }
+function nameFromBox(box, x){ const v = String(box || '').trim(); return (!v || v === x.merchant || v === x.payee) ? {payee: x.payee, ...(x.merchant ? {merchant: x.merchant} : {})} : {payee: v}; }
 function reviewRowHtml(it){
   const isDup = it.status === 'duplicate';
   const acctObj = it.accountId ? [...state.accounts, ...state.cards].find(a=> a.id === validatedAccountId(it.accountId, it.sourceEmail)) : null;
@@ -4894,7 +4896,7 @@ function reviewRowHtml(it){
   const ok = quickOk(it);
   return `<div class="hr-row" data-noswipe data-hrid="${it.id}"><div class="hr-under"></div><div class="hr-add ${ok ? '' : 'check'}">${ok ? 'Add ✓' : 'Check & add ›'}</div><div class="hr-not">Not a transaction</div><div class="hr-slide">
     <div class="emo-ic" style="${isDup?'opacity:.55;':''}">${g.category ? catEmoji(g.category) : (paybackHint(it) ? '🤝' : '…')}</div>
-    <div class="hr-body"><div class="name">${storyEsc(noPayeeName(it.payee) ? (g.pattern ? 'No name in the alert' : 'Unknown') : it.payee)}</div><div class="sub" style="${acctObj?'':'color:var(--gold);'}">${day}${it.ts ? ', ' + new Date(it.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}) : ''} · ${storyEsc(where)}</div>${hint ? `<div class="hr-hint" style="${isDup?'color:var(--sage);':g.unfit?'color:var(--gold);':''}">${storyEsc(hint)}</div>` : ''}${why ? `<div class="hr-why">${storyEsc(why)}</div>` : ''}</div>
+    <div class="hr-body"><div class="name">${storyEsc(it.merchant || (noPayeeName(it.payee) ? (g.pattern ? 'No name in the alert' : 'Unknown') : it.payee))}</div><div class="sub" style="${acctObj?'':'color:var(--gold);'}">${day}${it.ts ? ', ' + new Date(it.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}) : ''} · ${storyEsc(where)}</div>${hint ? `<div class="hr-hint" style="${isDup?'color:var(--sage);':g.unfit?'color:var(--gold);':''}">${storyEsc(hint)}</div>` : ''}${why ? `<div class="hr-why">${storyEsc(why)}</div>` : ''}</div>
     <div class="amt ${it.type==='income'?'pos':'neg'} maskable">${fmt(it.amount)}</div>
     ${ok ? `<button class="hr-ok" data-hrok="${it.id}" aria-label="Add as suggested">✓</button>` : ''}
   </div></div>`;
@@ -4949,7 +4951,7 @@ async function quickAcceptImport(id){
     openReviewImport(id, true);
     await riApprove();
     const added = state.transactions.slice(n0), addedPl = (state.personLedger||[]).slice(pl0), addedOc = (state.importOutcomes||[]).slice(oc0);
-    if(added.length || addedPl.length) showUndoToast(`Added ${imp.payee || ''} ${fmt(imp.amount)}`.replace(/\s+/g,' '), async ()=>{
+    if(added.length || addedPl.length) showUndoToast(`Added ${shownName(imp)} ${fmt(imp.amount)}`.replace(/\s+/g,' '), async ()=>{
       added.forEach(t=>{ if(t.forWhom === 'split') removeSplitShares(t); });
       state.transactions = state.transactions.filter(t=> !added.includes(t));
       state.personLedger = (state.personLedger||[]).filter(e=> !addedPl.includes(e));
@@ -5521,7 +5523,7 @@ function renderAll(){
       return `<div class="rc-row" data-editrecent="${i}"><div class="emo-ic">🔁</div><div class="rc-body"><div class="name">${storyEsc(targetName(tx.from))} → ${storyEsc(targetName(tx.to))}</div><div class="sub">${storyEsc(tx.remarks||'Transfer')}</div></div><div class="amt maskable">${fmt(tx.amount)}</div></div>`;
     }
     const extra = tx.forWhom==='split' ? ' · your share ' + fmt(spendOf(tx)) : tx.forWhom==='reimbursed' ? ' · claim ' + storyEsc(claimName(tx.claimId)) : tx.claimRole==='receipt' ? ' · claim payment' : tx.claimRole==='advance' ? ' · claim advance' : '';
-    return `<div class="rc-row" data-editrecent="${i}"><div class="emo-ic">${catEmoji(tx.category)}</div><div class="rc-body"><div class="name">${storyEsc(tx.payee||'')}</div><div class="sub">${storyEsc(targetName(tx.account))} · ${storyEsc(catShort(tx.category))}${extra}</div>${noteHtml(tx.remarks)}</div><div class="amt maskable ${tx.type==='income'?'in':''}">${tx.type==='income'?'+':'-'}${fmt(tx.amount)}</div></div>`;
+    return `<div class="rc-row" data-editrecent="${i}"><div class="emo-ic">${catEmoji(tx.category)}</div><div class="rc-body"><div class="name">${storyEsc(shownName(tx))}</div><div class="sub">${storyEsc(targetName(tx.account))} · ${storyEsc(catShort(tx.category))}${extra}</div>${noteHtml(tx.remarks)}</div><div class="amt maskable ${tx.type==='income'?'in':''}">${tx.type==='income'?'+':'-'}${fmt(tx.amount)}</div></div>`;
   }).join('') : '<div class="empty">No transactions yet. Tap + to add one.</div>';
   document.querySelectorAll('[data-editrecent]').forEach(el=>{
     el.addEventListener('click', ()=> openEditTx(recentTxRefs[parseInt(el.getAttribute('data-editrecent'))]));
@@ -6048,7 +6050,7 @@ function renderClaimSheet(){
   el.innerHTML = `<h3 style="margin-bottom:2px;">${storyEsc(c.name)}</h3>
     <p class="section-sub" style="margin:0 0 8px;">${storyEsc(c.payer)}${c.claimNo ? ' · Claim no. ' + storyEsc(c.claimNo) : ''}${c.submittedAt ? ' · submitted ' + new Date(c.submittedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : ''}</p>
     <div class="claim-steps">${['Collecting','Submitted','Received', c.status==='rejected' ? 'Rejected' : 'Closed'].map((s,i)=> `<span class="${i <= at ? 'done' : ''}">${s}</span>`).join('')}</div>
-    ${n.items.length ? n.items.map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(t.payee||txShortCat(t.category))}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)} · ${txShortCat(t.category)}</div></div></div>`).join('') : '<div class="empty" style="padding:10px 0;">No items yet. Mark an expense as Reimbursed and pick this claim.</div>'}
+    ${n.items.length ? n.items.map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(t)||txShortCat(t.category))}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)} · ${txShortCat(t.category)}</div></div></div>`).join('') : '<div class="empty" style="padding:10px 0;">No items yet. Mark an expense as Reimbursed and pick this claim.</div>'}
     ${n.tx.filter(t=> t.claimRole==='receipt' || t.claimRole==='advance' || t.claimRole==='shortfall').map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${t.claimRole==='receipt' ? 'Payment received' : t.claimRole==='advance' ? 'Advance received' : 'Not reimbursed (your spending)'}</span><span class="tx-amt maskable ${t.claimRole==='shortfall' ? 'neg' : 'pos'}">${t.claimRole==='shortfall' ? '-' : '+'}${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)}</div></div></div>`).join('')}
     <div class="row" style="border-top:1px solid var(--line); margin-top:6px;"><div class="name">Claimed</div><div class="amt maskable">${fmt(n.claimed)}</div></div>
     ${n.received ? `<div class="row"><div class="sub">Received</div><div class="sub maskable">${fmt(n.received)}</div></div>` : ''}
@@ -6136,7 +6138,7 @@ function renderClaimCard(imp){
     const acct = riSelectedAccount || validatedAccountId(imp.accountId, imp.sourceEmail);
     if(!acct){ alert('Choose the account first.'); return; }
     const amount = parseFloat(document.getElementById('ri-amount').value) || imp.amount;
-    const tx = {id: genId('tx'), ts: imp.ts, type: 'income', account: acct, payee: document.getElementById('ri-payee').value.trim() || imp.payee, category: riSelectedCat || null, amount, household: false, remarks: [riNote(), 'Claim payment · ' + c.name].filter(Boolean).join(' · '), claimId: c.id, claimRole: 'receipt'};
+    const tx = {id: genId('tx'), ts: imp.ts, type: 'income', account: acct, ...nameFromBox(document.getElementById('ri-payee').value, imp), category: riSelectedCat || null, amount, household: false, remarks: [riNote(), 'Claim payment · ' + c.name].filter(Boolean).join(' · '), claimId: c.id, claimRole: 'receipt'};
     state.transactions.push(tx);
     recordImportOutcome(imp, 'added', {type: 'income', amount, payee: tx.payee, accountId: acct, category: tx.category}, 'regular', 'claim', tx.id);
     if(imp.sourceEmail) recordEmailAccountMatch(imp.sourceEmail, acct);
@@ -6936,7 +6938,7 @@ function openEditTx(tx){
   editFrom = tx.from || null; editTo = tx.to || null;
   editFromPickerOpen = false; editToPickerOpen = false;
   editConvert = false;
-  document.getElementById('edit-payee').value = tx.payee || '';
+  document.getElementById('edit-payee').value = shownName(tx);
   document.getElementById('edit-transfer-note').value = tx.remarks || '';
   document.getElementById('edit-amount').value = tx.amount;
   document.getElementById('edit-date').value = localDateStr(new Date(tx.ts));
@@ -7010,7 +7012,7 @@ document.getElementById('edittx-save').addEventListener('click', async ()=>{
   editingTx.category = editSelectedCat;
   editingTx.account = editSelectedAccount;
   editingTx.amount = amount;
-  editingTx.payee = document.getElementById('edit-payee').value.trim() || editingTx.payee;
+  { const nm = nameFromBox(document.getElementById('edit-payee').value, editingTx); editingTx.payee = nm.payee; if(!nm.merchant) delete editingTx.merchant; }
   { const en = document.getElementById('edit-note'); if(en && editingTx.type !== 'transfer'){ const keep = sysNoteParts(editingTx.remarks); editingTx.remarks = [en.value.trim(), ...keep].filter(Boolean).join(' · '); } }
   if(newTs) editingTx.ts = newTs;
   applyForWhom('edit', editingTx);
@@ -7772,7 +7774,7 @@ function renderInsightsExtras(p){
   state.transactions.filter(t=> t.type==='expense' && new Date(t.ts)>=p.start && new Date(t.ts)<p.end && !isInvestmentCat(analysisCatKey(t))).forEach(t=>{
     const name = (t.payee||'').trim();
     const key = normalizePayee(name) || 'no name';
-    const g = groups[key] = groups[key] || {name: (key==='no name' || /^unknown$/i.test(name)) ? 'No name on the entry' : name, total:0, n:0};
+    const g = groups[key] = groups[key] || {name: t.merchant || ((key==='no name' || /^unknown$/i.test(name)) ? 'No name on the entry' : name), total:0, n:0};
     g.total += spendOf(t); g.n++;
   });
   const top = Object.values(groups).sort((a,b)=> b.total - a.total).slice(0, 8);
@@ -7807,7 +7809,7 @@ function renderCatTxPage(){
   document.getElementById('cattx-list').innerHTML = list.length ? list.map(t=>`
     <div class="tx-item" data-cattx="${t.id}" style="cursor:pointer;">
       <div class="chip-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div>
-      <div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(t.payee||t.category||'')}</span><span class="tx-amt ${t.type==='income'?'pos':'neg'} maskable">${t.type==='income'?'+':''}${fmt(t.type==='income' ? t.amount : spendOf(t))}</span></div>
+      <div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(t)||t.category||'')}</span><span class="tx-amt ${t.type==='income'?'pos':'neg'} maskable">${t.type==='income'?'+':''}${fmt(t.type==='income' ? t.amount : spendOf(t))}</span></div>
       <div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${storyEsc(targetName(t.account))}${t.category!==cattxCtx.cat?' · '+storyEsc(t.category||''):''}${countsNextMonth(t) ? ' · counted in ' + moneyDate(t).toLocaleDateString('en-IN',{month:'short'}) : ''}</div>${noteHtml(t.remarks)}</div>
     </div>`).join('') : '<div class="empty" style="padding:18px 0;">No transactions left in this category for this period.</div>';
   document.querySelectorAll('#cattx-list [data-cattx]').forEach(el=>{
@@ -8547,7 +8549,7 @@ function renderMonthView(){
   const dateOf = ts=> new Date(ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
   const row = (i, idx)=>{
     if(i.tx && i.kind!=='transfer'){ const tx = i.tx, meta = catMeta(tx.category), j = monthviewTxRefs.indexOf(tx);
-      return `<div class="tx-item" data-editmonth="${j}" style="cursor:pointer;"><div class="chip-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(tx.payee||'')}</span><span class="tx-amt ${tx.type==='income'?'pos':'neg'}">${tx.type==='income'?'+':'-'}${fmt(spendOrIncome(tx))}</span></div><div class="tx-meta">${tx.account ? storyEsc(targetName(tx.account)) : 'paid by someone else'} · ${storyEsc(tx.category||'')}${tx.forWhom==='split' ? '<span class="mv-kind">split</span>' : tx.forWhom==='reimbursed' ? '<span class="mv-kind">claim</span>' : ''}${countsNextMonth(tx) ? `<span class="mv-kind">counts in ${moneyDate(tx).toLocaleDateString('en-IN',{month:'short'})}</span>` : ''}</div>${noteHtml(tx.remarks)}</div></div>`; }
+      return `<div class="tx-item" data-editmonth="${j}" style="cursor:pointer;"><div class="chip-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(tx))}</span><span class="tx-amt ${tx.type==='income'?'pos':'neg'}">${tx.type==='income'?'+':'-'}${fmt(spendOrIncome(tx))}</span></div><div class="tx-meta">${tx.account ? storyEsc(targetName(tx.account)) : 'paid by someone else'} · ${storyEsc(tx.category||'')}${tx.forWhom==='split' ? '<span class="mv-kind">split</span>' : tx.forWhom==='reimbursed' ? '<span class="mv-kind">claim</span>' : ''}${countsNextMonth(tx) ? `<span class="mv-kind">counts in ${moneyDate(tx).toLocaleDateString('en-IN',{month:'short'})}</span>` : ''}</div>${noteHtml(tx.remarks)}</div></div>`; }
     if(i.kind==='transfer'){ const tx = i.tx, j = monthviewTxRefs.indexOf(tx);
       return `<div class="tx-item" data-editmonth="${j}" style="cursor:pointer;"><div class="chip-icon" style="color:var(--peri);">${ICON.swap}</div><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(targetName(tx.from))} → ${storyEsc(targetName(tx.to))}</span><span class="tx-amt">${fmt(tx.amount)}</span></div><div class="tx-meta">${storyEsc(tx.remarks||'between your own accounts')}<span class="mv-kind">transfer</span></div></div></div>`; }
     if(i.kind==='people'){ const e = i.pe, person = state.people.find(p=>p.id===e.personId), gave = e.delta > 0;
@@ -10024,7 +10026,7 @@ function renderPendingReview(){
   try{ renderHomeReview(items, pairs.length + spokenMatches.length, possibles.length); }catch(e){ console.warn('Home review', e); }
   const possibleHtml = possibles.length ? `<div class="card queue-card" style="margin-bottom:16px;">
     <div class="row" id="possible-toggle" style="cursor:pointer;"><div><div class="name">${possibles.length} possible transaction${possibles.length>1?'s':''} from other senders</div><div class="sub"></div></div><span class="link-btn">${possibleOpen ? 'Hide' : 'Show'}</span></div>
-    ${possibleOpen ? possibles.map(it=> `<div class="row" data-reviewimport="${it.id}" style="cursor:pointer;"><div style="min-width:0;"><div class="name">${storyEsc(it.payee)}</div><div class="sub" style="overflow-wrap:anywhere;">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${storyEsc(it.sender||'')}</div></div><div style="text-align:right;"><div class="amt ${it.type==='income'?'pos':'neg'}">${fmt(it.amount)}</div><div class="sub" style="font-size:10.5px; color:var(--peri);">to check</div></div></div>`).join('') : ''}
+    ${possibleOpen ? possibles.map(it=> `<div class="row" data-reviewimport="${it.id}" style="cursor:pointer;"><div style="min-width:0;"><div class="name">${storyEsc(shownName(it))}</div><div class="sub" style="overflow-wrap:anywhere;">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${storyEsc(it.sender||'')}</div></div><div style="text-align:right;"><div class="amt ${it.type==='income'?'pos':'neg'}">${fmt(it.amount)}</div><div class="sub" style="font-size:10.5px; color:var(--peri);">to check</div></div></div>`).join('') : ''}
   </div>` : '';
   if(!items.length){
     wrap.innerHTML = matchHtml + pairsHtml + possibleHtml;
@@ -10245,7 +10247,7 @@ function openReviewImport(id, silent){
   document.getElementById('ri-source-note').classList.add('hide');
   document.getElementById('ri-info').textContent = sourceLine; document.getElementById('ri-info').classList.add('hide');
   document.getElementById('ri-menu').classList.add('hide');
-  document.getElementById('ri-payee').value = imp.payee;
+  document.getElementById('ri-payee').value = shownName(imp);
   document.getElementById('ri-amount').value = imp.amount;
   document.getElementById('ri-note').value = '';
   document.querySelectorAll('#ri-household button').forEach(b=> b.classList.toggle('on', b.dataset.v==='no'));
@@ -10269,7 +10271,7 @@ async function riApprove(){
   if(!riSelectedAccount){ alert('Please choose an account or card first.'); return; }
   const claimMoney = riSelectedType === 'income' && (splitSt.ri.mode === 'receipt' || splitSt.ri.mode === 'advance'); // not income: needs no category (v155)
   if(!riSelectedCat && !claimMoney && segValue('ri-mode') === 'regular' && (riSelectedType === 'expense' || riSelectedType === 'income')){ riCatPickerOpen = true; renderReviewChips(imp); showToast('Choose a category first'); return; }
-  const payee = document.getElementById('ri-payee').value.trim() || imp.payee;
+  const named = nameFromBox(document.getElementById('ri-payee').value, imp), payee = named.payee;
   const note = riNote();
   const mode = segValue('ri-mode');
   voiceLearnFromCorrection(imp, amount);
@@ -10321,7 +10323,7 @@ async function riApprove(){
   const wasEdited = (riSelectedCat !== imp.category) || (riSelectedAccount !== imp.accountId) || (amount !== imp.amount) || (payee !== imp.payee) || (riSelectedType !== imp.type);
   const tx = {
     id: (autoAddPass.tx && autoAddPass.tx.id) || genId('tx'), ts: imp.ts, type: riSelectedType,
-    account: riSelectedAccount, payee, category: riSelectedCat, amount,
+    account: riSelectedAccount, ...named, category: riSelectedCat, amount,
     ...(imp.vpa ? {vpa: imp.vpa} : {}), ...(imp.upiRef ? {upiRef: imp.upiRef} : {}),
     ...(autoAddPass.tx ? {autoAdded: autoAddPass.tx.autoAdded, fromImport: autoAddPass.tx.fromImport} : {}),
     household: riSelectedType==='expense', remarks: [note, imp.fromSpoken ? 'Added by voice' : imp.fromStatement ? 'Added from statement' : imp.fromSms ? 'Added from SMS' : 'Imported from email', autoAddPass.tx ? 'Added automatically' : ''].filter(Boolean).join(' · ')
