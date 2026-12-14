@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v174-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v175-clean</p>
   </div>
 </div>
 
@@ -2654,8 +2654,8 @@ async function settleHousehold(){
     showGate('welcome');
     return false;
   }
-  if(!authUser.email){ ob2Banks(); return false; } // v161: signed in with WhatsApp only: banks and cards, then the bank Gmail
-  ob2LinkIfPending();
+  if(!authUser.email){ ob2Invite() ? ob2JoinGate() : ob2Banks(); return false; } // v161: signed in with WhatsApp only: banks and cards, then the bank Gmail (R-N8: an invited number joins)
+  const linking = ob2LinkIfPending();
   if(currentHid && pref.uid === authUser.uid) return true;
   showGate('checking');
   let found;
@@ -2663,6 +2663,7 @@ async function settleHousehold(){
   catch(e){ console.error('Could not look up the household', e); showGate('offline'); return false; }
   if(found.hid){ try{ localStorage.removeItem('fa-onboard-picks'); }catch(e){} await openHousehold(found.hid); claimIfPending(); return false; }
   if(found.closed){ showGate('closed'); return false; }
+  { const j = await ob2JoinInvited(linking); if(j){ try{ localStorage.removeItem('fa-onboard-picks'); }catch(e){} await openHousehold(j.householdId, {householdName: j.householdName || '', name: myFirstName()}); claimInboxRetry(); return false; } }
   if(found.invite){ showGate('setup', {invite: found.invite}); return false; }
   if(onboardPicks()) autoSetup(); else showBankPicker(true);
   return false;
@@ -4737,7 +4738,8 @@ function payeeHistory(it){
   const norm = normalizePayee(it.payee || ''), vpa = String(it.vpa || '').toLowerCase();
   if((!norm || norm === 'unknown') && !vpa) return null;
   const since = Date.now() - HIST_DAYS*86400000;
-  const hist = (state.transactions||[]).filter(t=> t.type === it.type && (t.account || t.from) === acct && t.category && new Date(t.ts).getTime() >= since && payeeKeyMatch(t, norm === 'unknown' ? '' : norm, vpa))
+  const alt = it.merchant ? [...new Set([normalizePayee(it.merchant), normalizePayee(shownPending(it))])].filter(a=> a && a !== norm) : [];
+  const hist = (state.transactions||[]).filter(t=> t.type === it.type && (t.account || t.from) === acct && t.category && new Date(t.ts).getTime() >= since && (payeeKeyMatch(t, norm === 'unknown' ? '' : norm, vpa) || alt.some(a=> payeeKeyMatch(t, a, ''))))
     .sort((a,b)=> new Date(b.ts) - new Date(a.ts));
   return {acct, norm, vpa, hist};
 }
@@ -4881,6 +4883,13 @@ function accountTwin(cat, acct, type){
 function patternWords(p){ return `Like ${p.n} before · ${fmtRange(p.lo, p.hi)} · ${p.part}`; }
 function fmtRange(lo, hi){ const r = v=> '₹' + Math.round(v).toLocaleString('en-IN'); return lo === hi ? r(lo) : r(lo) + '–' + Math.round(hi).toLocaleString('en-IN'); }
 function shownName(x){ return (x && (x.merchant || x.payee)) || ''; }
+function shownPending(it){
+  const bank = (it && it.payee) || '';
+  if(!it || !it.merchant) return bank;
+  const o = state.importOutcomes || [];
+  for(let i = o.length - 1; i >= 0; i--){ const x = o[i]; if(x && x.mode === 'regular' && x.parsed && x.parsed.payee === bank && x.final && x.final.payee && x.final.payee !== bank) return x.final.payee; }
+  return it.merchant;
+}
 function nameFromBox(box, x){ const v = String(box || '').trim(); return (!v || v === x.merchant || v === x.payee) ? {payee: x.payee, ...(x.merchant ? {merchant: x.merchant} : {})} : {payee: v}; }
 function reviewRowHtml(it){
   const isDup = it.status === 'duplicate';
@@ -4896,7 +4905,7 @@ function reviewRowHtml(it){
   const ok = quickOk(it);
   return `<div class="hr-row" data-noswipe data-hrid="${it.id}"><div class="hr-under"></div><div class="hr-add ${ok ? '' : 'check'}">${ok ? 'Add ✓' : 'Check & add ›'}</div><div class="hr-not">Not a transaction</div><div class="hr-slide">
     <div class="emo-ic" style="${isDup?'opacity:.55;':''}">${g.category ? catEmoji(g.category) : (paybackHint(it) ? '🤝' : '…')}</div>
-    <div class="hr-body"><div class="name">${storyEsc(it.merchant || (noPayeeName(it.payee) ? (g.pattern ? 'No name in the alert' : 'Unknown') : it.payee))}</div><div class="sub" style="${acctObj?'':'color:var(--gold);'}">${day}${it.ts ? ', ' + new Date(it.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}) : ''} · ${storyEsc(where)}</div>${hint ? `<div class="hr-hint" style="${isDup?'color:var(--sage);':g.unfit?'color:var(--gold);':''}">${storyEsc(hint)}</div>` : ''}${why ? `<div class="hr-why">${storyEsc(why)}</div>` : ''}</div>
+    <div class="hr-body"><div class="name">${storyEsc(it.merchant ? shownPending(it) : (noPayeeName(it.payee) ? (g.pattern ? 'No name in the alert' : 'Unknown') : it.payee))}</div><div class="sub" style="${acctObj?'':'color:var(--gold);'}">${day}${it.ts ? ', ' + new Date(it.ts).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}) : ''} · ${storyEsc(where)}</div>${hint ? `<div class="hr-hint" style="${isDup?'color:var(--sage);':g.unfit?'color:var(--gold);':''}">${storyEsc(hint)}</div>` : ''}${why ? `<div class="hr-why">${storyEsc(why)}</div>` : ''}</div>
     <div class="amt ${it.type==='income'?'pos':'neg'} maskable">${fmt(it.amount)}</div>
     ${ok ? `<button class="hr-ok" data-hrok="${it.id}" aria-label="Add as suggested">✓</button>` : ''}
   </div></div>`;
@@ -4951,7 +4960,7 @@ async function quickAcceptImport(id){
     openReviewImport(id, true);
     await riApprove();
     const added = state.transactions.slice(n0), addedPl = (state.personLedger||[]).slice(pl0), addedOc = (state.importOutcomes||[]).slice(oc0);
-    if(added.length || addedPl.length) showUndoToast(`Added ${shownName(imp)} ${fmt(imp.amount)}`.replace(/\s+/g,' '), async ()=>{
+    if(added.length || addedPl.length) showUndoToast(`Added ${shownPending(imp)} ${fmt(imp.amount)}`.replace(/\s+/g,' '), async ()=>{
       added.forEach(t=>{ if(t.forWhom === 'split') removeSplitShares(t); });
       state.transactions = state.transactions.filter(t=> !added.includes(t));
       state.personLedger = (state.personLedger||[]).filter(e=> !addedPl.includes(e));
@@ -6138,7 +6147,7 @@ function renderClaimCard(imp){
     const acct = riSelectedAccount || validatedAccountId(imp.accountId, imp.sourceEmail);
     if(!acct){ alert('Choose the account first.'); return; }
     const amount = parseFloat(document.getElementById('ri-amount').value) || imp.amount;
-    const tx = {id: genId('tx'), ts: imp.ts, type: 'income', account: acct, ...nameFromBox(document.getElementById('ri-payee').value, imp), category: riSelectedCat || null, amount, household: false, remarks: [riNote(), 'Claim payment · ' + c.name].filter(Boolean).join(' · '), claimId: c.id, claimRole: 'receipt'};
+    const tx = {id: genId('tx'), ts: imp.ts, type: 'income', account: acct, payee: document.getElementById('ri-payee').value.trim() || shownPending(imp) || imp.payee, category: riSelectedCat || null, amount, household: false, remarks: [riNote(), 'Claim payment · ' + c.name].filter(Boolean).join(' · '), claimId: c.id, claimRole: 'receipt'};
     state.transactions.push(tx);
     recordImportOutcome(imp, 'added', {type: 'income', amount, payee: tx.payee, accountId: acct, category: tx.category}, 'regular', 'claim', tx.id);
     if(imp.sourceEmail) recordEmailAccountMatch(imp.sourceEmail, acct);
@@ -10026,7 +10035,7 @@ function renderPendingReview(){
   try{ renderHomeReview(items, pairs.length + spokenMatches.length, possibles.length); }catch(e){ console.warn('Home review', e); }
   const possibleHtml = possibles.length ? `<div class="card queue-card" style="margin-bottom:16px;">
     <div class="row" id="possible-toggle" style="cursor:pointer;"><div><div class="name">${possibles.length} possible transaction${possibles.length>1?'s':''} from other senders</div><div class="sub"></div></div><span class="link-btn">${possibleOpen ? 'Hide' : 'Show'}</span></div>
-    ${possibleOpen ? possibles.map(it=> `<div class="row" data-reviewimport="${it.id}" style="cursor:pointer;"><div style="min-width:0;"><div class="name">${storyEsc(shownName(it))}</div><div class="sub" style="overflow-wrap:anywhere;">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${storyEsc(it.sender||'')}</div></div><div style="text-align:right;"><div class="amt ${it.type==='income'?'pos':'neg'}">${fmt(it.amount)}</div><div class="sub" style="font-size:10.5px; color:var(--peri);">to check</div></div></div>`).join('') : ''}
+    ${possibleOpen ? possibles.map(it=> `<div class="row" data-reviewimport="${it.id}" style="cursor:pointer;"><div style="min-width:0;"><div class="name">${storyEsc(shownPending(it))}</div><div class="sub" style="overflow-wrap:anywhere;">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${storyEsc(it.sender||'')}</div></div><div style="text-align:right;"><div class="amt ${it.type==='income'?'pos':'neg'}">${fmt(it.amount)}</div><div class="sub" style="font-size:10.5px; color:var(--peri);">to check</div></div></div>`).join('') : ''}
   </div>` : '';
   if(!items.length){
     wrap.innerHTML = matchHtml + pairsHtml + possibleHtml;
@@ -10247,7 +10256,7 @@ function openReviewImport(id, silent){
   document.getElementById('ri-source-note').classList.add('hide');
   document.getElementById('ri-info').textContent = sourceLine; document.getElementById('ri-info').classList.add('hide');
   document.getElementById('ri-menu').classList.add('hide');
-  document.getElementById('ri-payee').value = shownName(imp);
+  document.getElementById('ri-payee').value = shownPending(imp);
   document.getElementById('ri-amount').value = imp.amount;
   document.getElementById('ri-note').value = '';
   document.querySelectorAll('#ri-household button').forEach(b=> b.classList.toggle('on', b.dataset.v==='no'));
@@ -10271,7 +10280,7 @@ async function riApprove(){
   if(!riSelectedAccount){ alert('Please choose an account or card first.'); return; }
   const claimMoney = riSelectedType === 'income' && (splitSt.ri.mode === 'receipt' || splitSt.ri.mode === 'advance'); // not income: needs no category (v155)
   if(!riSelectedCat && !claimMoney && segValue('ri-mode') === 'regular' && (riSelectedType === 'expense' || riSelectedType === 'income')){ riCatPickerOpen = true; renderReviewChips(imp); showToast('Choose a category first'); return; }
-  const named = nameFromBox(document.getElementById('ri-payee').value, imp), payee = named.payee;
+  const shown = shownPending(imp), payee = document.getElementById('ri-payee').value.trim() || shown || imp.payee;
   const note = riNote();
   const mode = segValue('ri-mode');
   voiceLearnFromCorrection(imp, amount);
@@ -10320,10 +10329,10 @@ async function riApprove(){
     return;
   }
 
-  const wasEdited = (riSelectedCat !== imp.category) || (riSelectedAccount !== imp.accountId) || (amount !== imp.amount) || (payee !== imp.payee) || (riSelectedType !== imp.type);
+  const wasEdited = (riSelectedCat !== imp.category) || (riSelectedAccount !== imp.accountId) || (amount !== imp.amount) || (payee !== imp.payee && payee !== shown) || (riSelectedType !== imp.type);
   const tx = {
     id: (autoAddPass.tx && autoAddPass.tx.id) || genId('tx'), ts: imp.ts, type: riSelectedType,
-    account: riSelectedAccount, ...named, category: riSelectedCat, amount,
+    account: riSelectedAccount, payee, category: riSelectedCat, amount,
     ...(imp.vpa ? {vpa: imp.vpa} : {}), ...(imp.upiRef ? {upiRef: imp.upiRef} : {}),
     ...(autoAddPass.tx ? {autoAdded: autoAddPass.tx.autoAdded, fromImport: autoAddPass.tx.fromImport} : {}),
     household: riSelectedType==='expense', remarks: [note, imp.fromSpoken ? 'Added by voice' : imp.fromStatement ? 'Added from statement' : imp.fromSms ? 'Added from SMS' : 'Imported from email', autoAddPass.tx ? 'Added automatically' : ''].filter(Boolean).join(' · ')
@@ -10333,6 +10342,7 @@ async function riApprove(){
   recordImportOutcome(imp, 'added', {type:riSelectedType, amount, payee, accountId:riSelectedAccount, category:riSelectedCat}, 'regular', null, tx.id);
   recomputeBudgetActuals();
   recordPayeeLearning(payee, riSelectedCat, riSelectedAccount, wasEdited ? 3 : 1);
+  if(shown !== imp.payee && payee !== imp.payee) recordPayeeLearning(imp.payee, riSelectedCat, riSelectedAccount, wasEdited ? 3 : 1); // a clean name was shown: the next mail still says the bank's name
   if(imp.sourceEmail) recordEmailAccountMatch(imp.sourceEmail, riSelectedAccount);
   state.pendingImports = state.pendingImports.filter(p=>p.id!==activeImportId);
   await saveState();
@@ -10384,7 +10394,7 @@ function recordImportOutcome(imp, outcome, final, mode, why, savedId){
     if(Math.abs((final.amount||0) - parsed.amount) >= 1) changed.push('amount');
     if(final.accountId !== parsed.accountId) changed.push('account');
     if(mode==='regular' && final.category !== parsed.category) changed.push('category');
-    if((final.payee||'') !== parsed.payee) changed.push('payee');
+    if((final.payee||'') !== parsed.payee && (final.payee||'') !== shownPending(imp)) changed.push('payee');
   }
   state.importOutcomes.push({
     id: genId('io'), at: new Date().toISOString(), emailTs: imp.ts||null, sourceEmail: imp.sourceEmail||null,
@@ -12754,6 +12764,25 @@ body.mn-side-open #mn-side{transform:none;} body.mn-side-open #mn-side-dim{opaci
 <script>
 const OB2_RING = (w, c)=> `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 22A38 38 0 1 1 24.37 46.8" fill="none" stroke="${c || '#fff'}" stroke-width="${w}"/><circle cx="38.29" cy="28.81" r="${w * .55}" fill="#E9A93A"/></svg>`;
 const OB2_PROOF = 'fa-wa-proof';
+const OB2_INVITE = 'fa-wa-invite';
+function ob2Invite(){ try{ const v = JSON.parse(localStorage.getItem(OB2_INVITE) || 'null'); return v && Date.now() - (v.at || 0) < 30 * 60e3 ? v : null; }catch(e){ return null; } }
+function ob2JoinGate(){
+  const inv = ob2Invite() || {};
+  ob2Gate('lt', `${ob2Top('Join ' + storyEsc(inv.name || 'your household'), 'You were invited by WhatsApp number.', false)}<p style="margin-top:16px">Connect your Gmail to join. If your bank alerts come to this Gmail, tick <b>“View your email messages”</b> on Google’s screen.</p><div class="grow"></div><button class="go g" id="gate-signin">${GOOGLE_G_COLOR}Continue with Google</button><button class="sk" id="ob2-own">Set up my own household instead</button>`);
+  document.getElementById('gate-signin').addEventListener('click', ()=>{ ob2SetFlow(null); signInOneStep(); });
+  document.getElementById('ob2-own').addEventListener('click', ()=>{ try{ localStorage.removeItem(OB2_INVITE); }catch(e){} ob2Banks(); });
+}
+async function ob2JoinInvited(linking){
+  if(!ob2Invite()) return null;
+  try{ await linking; }catch(e){}
+  try{ localStorage.removeItem(OB2_INVITE); }catch(e){}
+  try{
+    const r = await readerCall('waJoin', {body: {name: myFirstName()}});
+    if(r.status === 200 && r.data && r.data.ok && r.data.householdId) return r.data;
+    if(r.data && r.data.error === 'number') showToast('Could not tie your WhatsApp number to this Google account. Ask for a new invite.', 5000);
+  }catch(e){ console.warn('waJoin failed', e); }
+  return null;
+}
 let ob2At = 0, ob2Phone = '', ob2Start = null, ob2Tab = 'banks';
 function ob2Gate(cls, html){ const g = document.getElementById('gate'); if(!g) return null; g.innerHTML = `<div class="ob2 ${cls}">${html}</div>`; g.classList.remove('hide'); g.scrollTop = 0; return g; }
 function ob2Welcome(i){
@@ -12839,7 +12868,7 @@ async function ob2Check(code){
     }
     window.__reloadingForSignIn = true;
     const cred = await firebase.auth().signInWithCustomToken(d.signIn);
-    if(!d.linked){ try{ localStorage.setItem(OB2_PROOF, JSON.stringify({t: await cred.user.getIdToken(), at: Date.now()})); }catch(e){} }
+    if(!d.linked){ try{ localStorage.setItem(OB2_PROOF, JSON.stringify({t: await cred.user.getIdToken(), at: Date.now()})); d.invite ? localStorage.setItem(OB2_INVITE, JSON.stringify({name: String(d.invite.householdName || ''), at: Date.now()})) : localStorage.removeItem(OB2_INVITE); }catch(e){} }
     else { try{ localStorage.removeItem(OB2_PROOF); localStorage.setItem(ob2PhoneKey(cred.user.uid), ob2Phone); }catch(e){} }
     location.reload();
   }catch(e){ console.error('WhatsApp sign-in failed', e); window.__reloadingForSignIn = false; err.textContent = 'Could not sign in. Check your connection and try again.'; ob2Busy = false; btn.disabled = false; btn.textContent = 'Sign in'; }
