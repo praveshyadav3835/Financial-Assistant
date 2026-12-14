@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-13 · v169-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v170-clean</p>
   </div>
 </div>
 
@@ -5627,10 +5627,20 @@ function renderAll(){
       <div style="display:flex; justify-content:space-between;"><div class="name">${g.name}</div><div class="amt maskable">${fmt(g.saved||0)} / ${fmt(g.target)}</div></div>
       <div class="bar-track" style="margin-left:0;"><div class="bar-fill" style="width:${pct}%"></div></div>
       <div class="sub">${monthsLeft} month${monthsLeft===1?'':'s'} left · ~${fmt(perMonth)}/mo needed · by ${new Date(g.byDate).toLocaleDateString('en-IN',{month:'short',year:'numeric'})}</div>
+      <div style="text-align:right;"><button class="link-btn" data-delgoal="${i}" type="button" style="color:var(--gold);">Delete this goal</button></div>
     </div>`;
   }).join('') : '<div class="empty" style="padding:10px 0;">No savings goals yet — add one for something specific you\'re both saving toward.</div>';
   document.querySelectorAll('[data-editgoal]').forEach(el=>{
     el.addEventListener('click', ()=> openEditSavingsGoal(parseInt(el.getAttribute('data-editgoal'))));
+  });
+  document.querySelectorAll('[data-delgoal]').forEach(el=>{
+    el.addEventListener('click', async e=>{
+      e.stopPropagation();
+      const i = parseInt(el.getAttribute('data-delgoal')), g = (state.savingsGoals||[])[i]; if(!g) return;
+      if(!confirm(`Remove "${g.name}" from your savings goals?`)) return;
+      state.savingsGoals.splice(i, 1);
+      await saveState(); render(); showToast('Removed');
+    });
   });
 
   const adjWrap = document.getElementById('adj-log-wrap');
@@ -10030,13 +10040,16 @@ function renderPendingReview(){
   wireSpokenMatches(wrap);
   const tg = document.getElementById('possible-toggle'); if(tg) tg.addEventListener('click', ()=>{ possibleOpen = !possibleOpen; renderPendingReview(); });
   document.getElementById('clear-all-pending-btn').addEventListener('click', async ()=>{
-    const clearing = state.pendingImports.filter(p=> !p.possible).length;
-    if(!confirm(`Clear all ${clearing} items to review? Nothing is added. You can check email again later.`)) return;
+    const cleared = state.pendingImports.filter(p=> !p.possible);
+    if(!confirm(`Clear all ${cleared.length} items to review? Nothing is added, and these mails will not come back. You can undo right after.`)) return;
     state.pendingImports = state.pendingImports.filter(p=> p.possible);
-    state.processedGmailIds = [];
     await saveState();
     render();
-    showToast('Cleared');
+    showUndoToast('Cleared', async ()=>{
+      const have = new Set((state.pendingImports||[]).map(p=> p.id));
+      state.pendingImports = [...(state.pendingImports||[]), ...cleared.filter(p=> !have.has(p.id))];
+      await saveState(); render();
+    });
   });
   wrap.querySelectorAll('[data-reviewimport]').forEach(el=>{
     el.addEventListener('click', ()=> openReviewImport(el.getAttribute('data-reviewimport')));
