@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v171-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v172-clean</p>
   </div>
 </div>
 
@@ -3154,15 +3154,7 @@ function openSettingsPage(){
 let ownerView = false;
 function adminKey(){ return 'fa-owner-' + (authUser && authUser.uid || ''); }
 function applyOwnerUI(){ document.querySelectorAll('.admin-only').forEach(el=> el.classList.toggle('hide', !ownerView)); }
-async function checkOwner(){
-  if(!authUser){ ownerView = false; applyOwnerUI(); return; }
-  try{ ownerView = localStorage.getItem(adminKey()) === '1'; }catch(e){}
-  applyOwnerUI();
-  try{
-    const r = await readerCall('readingCost', {method:'GET', query:'action=am-i'});
-    if(r.status === 200 && r.data.ok){ const was = ownerView; ownerView = !!r.data.admin; try{ localStorage.setItem(adminKey(), ownerView ? '1' : '0'); }catch(e){} applyOwnerUI(); if(was !== ownerView) renderReaderUI(true); }
-  }catch(e){ /* offline: keep the last answer */ }
-}
+async function checkOwner(){ ownerView = false; applyOwnerUI(); }
 function applyHouseholdUI(){
   document.querySelectorAll('.reader-only').forEach(el=> el.classList.toggle('hide', !readerOn()));
   if(typeof applyFetchMin === 'function') applyFetchMin();
