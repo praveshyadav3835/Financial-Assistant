@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v172-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v173-clean</p>
   </div>
 </div>
 
@@ -12088,6 +12088,7 @@ function remHandleOpen(q){
     remHandleOpen(q);
   }catch(e){}
 })();
+if('serviceWorker' in navigator) navigator.serviceWorker.register(REM_SW, {scope: './'}).catch(()=>{});
 if('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev=>{ const d = ev.data || {}; if(d.type === 'rem-open') remHandleOpen(d); if(d.type === 'rem-push') remPushArrived(d); });
 
 function renderMunzoSettings(){
