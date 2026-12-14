@@ -1864,7 +1864,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v170-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v171-clean</p>
   </div>
 </div>
 
@@ -2629,7 +2629,24 @@ async function lookUpHousehold(){
   return {};
 }
 
+async function moveFirstHousehold(){
+  let hid;
+  try{ const u = await db.collection('users').doc(authUser.uid).get(); hid = u.exists && u.data().householdId; }catch(e){ return false; }
+  if(!hid || hid === LEGACY_HID) return false;
+  try{
+    const pairs = [[LEGACY_STORAGE_KEY, 'fa-state-'+hid], [LEGACY_OUTBOX_KEY, 'fa-outbox-'+hid], ['cfo-whoami', 'fa-whoami-'+hid]];
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.endsWith('-'+LEGACY_HID)) pairs.push([k, k.slice(0, -LEGACY_HID.length) + hid]); }
+    for(const [from, to] of pairs){
+      const v = localStorage.getItem(from); if(v === null) continue;
+      try{ localStorage.setItem(to, v); }catch(e){ localStorage.removeItem(from); try{ localStorage.setItem(to, v); }catch(e2){ localStorage.setItem(from, v); throw e2; } } // no room for both: move
+    }
+    localStorage.setItem(HOUSEHOLD_PREF_KEY, JSON.stringify({hid, uid:authUser.uid, email:myEmail(), name:''}));
+  }catch(e){ console.error('Could not move this phone to the new household', e); return false; }
+  location.reload();
+  return true;
+}
 async function settleHousehold(){
+  if(authUser && isLegacy() && db && await moveFirstHousehold()) return false;
   const pref = readHouseholdPref();
   if(currentHid && !pref) return true;
   if(!authUser){
