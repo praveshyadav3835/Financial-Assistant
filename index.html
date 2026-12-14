@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.sheetjs.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://www.google.com; connect-src 'self' https://us-central1-financial-assistant-141e8.cloudfunctions.net https://*.googleapis.com https://accounts.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.sheetjs.com https://fonts.gstatic.com; frame-src https://accounts.google.com https://financial-assistant-141e8.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+<script>if(window.top !== window.self){ document.documentElement.style.display = 'none'; try{ window.top.location = window.self.location.href; }catch(e){} }</script>
 <script>
 /* v135: SAMPLE HOUSEHOLD (?sample=1). Dudu & Nuts, made-up data, nothing saved to the cloud.
    Its clock is set to 12 Nov 2026 so September (savings), October (salary used end to end,
@@ -1864,7 +1866,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v175-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-14 · v176-clean</p>
   </div>
 </div>
 
@@ -1912,16 +1914,25 @@ setTimeout(function(){
 
 <div id="toast"></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
+<link rel="modulepreload" href="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs" integrity="sha384-+0ti2moQlmLN7WZHE2RHIf5lV8hHxhxEalN0il3YZceG26fUPyOkR0hp9daxk1i7" crossorigin="anonymous">
 <script type="module">import * as pdfjs from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs"; window.pdfjsLib = pdfjs; /* item 4 (v166): pdf.js 4 */</script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/5.0.9/jspdf.plugin.autotable.min.js" integrity="sha384-A77YsHWitrPuAj8E0AuB033EXzymUxIajnWKPzrrzqFoYYSCEpFennDUjMG2R1L3" crossorigin="anonymous"></script>
 <script>
-function setPdfWorker(){ if(typeof pdfjsLib !== 'undefined' && !setPdfWorker.done){ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs'; setPdfWorker.done = true; } }
+const PINNED = {"https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js": "sha384-XtSlZdmg0Ad5zf0AX4W9TGdm+dGjaNK4KG3lNFjfgbnxkCEuT9ugWXkLExgQTJ+6","https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js": "sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3","https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js": "sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H","https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js": "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs": "sha384-ToeVvShCxKc6CEvhHeMt0Q8A06pSPDbAlngO9nokrDmh914gk/pYd0N7D0a4Lz2o"};
+function pinnedScript(src){ const el = document.createElement('script'); el.src = src; if(PINNED[src]){ el.integrity = PINNED[src]; el.crossOrigin = 'anonymous'; } return el; }
+async function setPdfWorker(load){
+  if(!load || typeof pdfjsLib === 'undefined' || setPdfWorker.done) return;
+  const src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+  const r = await fetch(src, {integrity: PINNED[src], mode: 'cors'});
+  pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([await r.arrayBuffer()], {type: 'text/javascript'}));
+  setPdfWorker.done = true;
+}
 setPdfWorker(); document.addEventListener('DOMContentLoaded', setPdfWorker);
 const fmt = n => {
   const neg = n < 0;
@@ -2498,12 +2509,12 @@ function showFirstMonth(stage, d){
   let art = FM_ART_MAIL, title = '', body = '', foot = '';
   if(stage === 'reading'){
     title = `Bringing in ${month} so far`;
-    body = `<p>Reading your bank alert emails from ${first}…</p><div class="fm-spin" aria-hidden="true"></div>`;
+    body = `<p>Reading your bank alert emails from ${storyEsc(first)}…</p><div class="fm-spin" aria-hidden="true"></div>`;
   } else if(stage === 'import'){
     art = FM_ART_STMT;
     const names = d.needStmt.map(a=> storyEsc(a.name));
     title = 'Import your transactions';
-    body = `<p>${names.length === 1 ? names[0] + '’s bank' : 'These banks'} may not email every transaction. Upload this month’s statement (PDF or CSV from the bank’s app or website) and the app reads it for you.</p>${foundLine ? `<p class="fm-found">${foundLine}</p>` : ''}`;
+    body = `<p>${storyEsc(names.length === 1 ? names[0] + '’s bank' : 'These banks')} may not email every transaction. Upload this month’s statement (PDF or CSV from the bank’s app or website) and the app reads it for you.</p>${foundLine ? `<p class="fm-found">${foundLine}</p>` : ''}`;
     foot = (d.needStmt.length === 1
       ? `<button class="btn-primary" data-fmstmt="${storyEsc(d.needStmt[0].id)}">Import a statement</button>`
       : d.needStmt.map(a=> `<button class="btn-primary fm-multi" data-fmstmt="${storyEsc(a.id)}">Import ${storyEsc(a.name)} statement</button>`).join('')) +
@@ -2552,8 +2563,8 @@ function showGate(view, opts){
       <div class="divider-label" style="text-align:center;">or start your own</div>` : '';
     body = `${who}${invite}
       <div class="divider-label">About you</div>
-      <div class="field"><label>Your name</label><input id="su-name" maxlength="24" autocomplete="off" value="${first}"></div>
-      <div class="field"><label>Household name</label><input id="su-household" maxlength="40" autocomplete="off" placeholder="e.g. Sharma family" value="${first ? first+"'s household" : ''}"></div>
+      <div class="field"><label>Your name</label><input id="su-name" maxlength="24" autocomplete="off" value="${storyEsc(first)}"></div>
+      <div class="field"><label>Household name</label><input id="su-household" maxlength="40" autocomplete="off" placeholder="e.g. Sharma family" value="${storyEsc(first ? first+"'s household" : '')}"></div>
       <div class="divider-label">Your first account</div>
       <p class="section-sub">Start with the account you use most. Add the others afterwards from the Accounts tab.</p>
       ${acctFieldsHtml('su')}
@@ -3672,7 +3683,7 @@ function openBreakdown(kind){
   totalEl.className = 'amt maskable' + (total<0?' neg':' pos');
   document.getElementById('breakdown-list').innerHTML = rows.length ? rows.map((r,i)=>`
     <div class="row" ${(r.acctId||r.personId||r.goNav)?'style="cursor:pointer;"':''} data-brow="${i}">
-      <div style="display:flex; align-items:center; gap:11px;"><div class="chip-icon" style="background:${r.bg}; color:${r.tint||'var(--icon-neutral)'};">${r.icon}</div><div class="name">${r.label}</div></div>
+      <div style="display:flex; align-items:center; gap:11px;"><div class="chip-icon" style="background:${r.bg}; color:${r.tint||'var(--icon-neutral)'};">${r.icon}</div><div class="name">${storyEsc(r.label)}</div></div>
       <div class="amt maskable ${r.value<0?'neg':'pos'}">${fmt(r.value)}</div>
     </div>
   `).join('') : '<div class="empty">Nothing here yet.</div>';
@@ -3734,15 +3745,15 @@ function openBudgetDetail(cat){
   const rowsHtml = catTx.map(t=>`
     <div class="tx-item" data-editbudgettx="${t.id}" style="cursor:pointer;">
       <div class="chip-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div>
-      <div class="tx-body"><div class="tx-top"><span class="tx-title">${shownName(t)}</span><span class="tx-amt ${t.type==='income'?'pos':'neg'} maskable">${t.type==='income'?'+':''}${fmt(t.type==='income' ? t.amount : spendOf(t))}</span></div>
-      <div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)}${t.forWhom==='split' ? ' · your share of ' + fmt(t.amount) : ''}</div>${noteHtml(t.remarks)}</div>
+      <div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(t))}</span><span class="tx-amt ${t.type==='income'?'pos':'neg'} maskable">${t.type==='income'?'+':''}${fmt(t.type==='income' ? t.amount : spendOf(t))}</span></div>
+      <div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))}${t.forWhom==='split' ? ' · your share of ' + fmt(t.amount) : ''}</div>${noteHtml(t.remarks)}</div>
     </div>`).join('') +
     catPeople.map(e=>{
       const person = state.people.find(p=>p.id===e.personId);
       return `
     <div class="tx-item" data-editpersonbudgettx="${e.id}" style="cursor:pointer;">
       <div class="chip-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div>
-      <div class="tx-body"><div class="tx-top"><span class="tx-title">${person?person.name:'Someone'} paid — you owe them</span><span class="tx-amt neg maskable">${fmt(Math.abs(e.delta))}</span></div>
+      <div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(person ? person.name : 'Someone')} paid — you owe them</span><span class="tx-amt neg maskable">${fmt(Math.abs(e.delta))}</span></div>
       <div class="tx-meta">${new Date(e.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · People Ledger — real spending, they paid for you</div></div>
     </div>`;
     }).join('');
@@ -4076,7 +4087,7 @@ function openAccountSheet(id, isCard){
     const last4 = ((item.tag||'').match(/(\d{4})/)||[])[1] || '';
     document.getElementById('acct-title').textContent = isCard ? 'Edit card' : 'Edit account';
     fields.innerHTML = `<div class="field"><label>Name</label><input id="ac-name" maxlength="40" autocomplete="off" value="${storyEsc(item.name)}"></div>
-      <div class="field"><label>Last 4 digits (optional)</label><input id="ac-last4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" value="${last4}"></div>`;
+      <div class="field"><label>Last 4 digits (optional)</label><input id="ac-last4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" value="${storyEsc(last4)}"></div>`;
     const fixed = acctEditId==='cash_wallet' || acctEditId==='sinking_fund';
     const used = accountHasEntries(acctEditId);
     note.textContent = fixed ? '' : used ? 'Has entries, so it is closed. Past entries stay.' : '';
@@ -4417,7 +4428,7 @@ function renderHomeInsight(){
   const top = Object.entries(byCat).sort((a,b)=>b[1]-a[1])[0];
   if(!top){ wrap.innerHTML = ''; return; }
   const meta = catMeta(top[0]);
-  wrap.innerHTML = `<div class="insight-card" id="home-insight-card"><div class="ic-glyph">✨</div><div class="ic-text">Your biggest spend this month, <b class="maskable">${fmt(top[1])}</b> on ${top[0]}.</div></div>`;
+  wrap.innerHTML = `<div class="insight-card" id="home-insight-card"><div class="ic-glyph">✨</div><div class="ic-text">Your biggest spend this month, <b class="maskable">${fmt(top[1])}</b> on ${storyEsc(top[0])}.</div></div>`;
   const card = document.getElementById('home-insight-card');
   if(card) card.addEventListener('click', ()=> goTab('budget'));
 }
@@ -5267,7 +5278,7 @@ function renderBadges(){
   const got = earnedBadges();
   const list = [...BADGES.filter(b=> got.includes(b.id)), ...BADGES.filter(b=> !got.includes(b.id))];
   el.innerHTML = `<div class="ins-card"><div class="hc-head"><b>Your badges</b><span style="color:var(--peri); font-size:13.5px;">${got.length} of ${BADGES.length} · swipe ›</span></div>
-    <div class="badges" data-noswipe>${list.map(b=> `<button class="badge ${got.includes(b.id)?'':'off'}" data-badge="${b.id}"><div class="bc">${b.em}</div><div class="bl">${b.name}</div></button>`).join('')}</div></div>`;
+    <div class="badges" data-noswipe>${list.map(b=> `<button class="badge ${got.includes(b.id)?'':'off'}" data-badge="${b.id}"><div class="bc">${b.em}</div><div class="bl">${storyEsc(b.name)}</div></button>`).join('')}</div></div>`;
   el.querySelectorAll('[data-badge]').forEach(x=> x.addEventListener('click', ()=>{ const b = BADGES.find(y=> y.id === x.dataset.badge); showToast(got.includes(b.id) ? b.name + ': earned 🎉' : b.how, 2600); }));
 }
 const FESTIVALS = [
@@ -5304,7 +5315,7 @@ function renderMonthVsPlan(){
   const now = new Date(), fest = festivalWeekIn(now.getFullYear(), now.getMonth());
   const svg = buildTrendChartSVG(true);
   el.innerHTML = `<div class="ins-card"><div class="hc-head"><b>Month vs plan</b><span style="color:var(--peri); font-size:13.5px;">${now.toLocaleDateString('en-IN',{month:'long'})}</span></div>
-    <div style="position:relative;">${svg}${fest.length ? `<div style="position:absolute; top:0; bottom:22px; left:${Math.max(0, (new Date(fest[0].d).getDate() - 7) / 31 * 100)}%; width:${7/31*100}%; background:color-mix(in srgb, var(--gold) 16%, transparent); border-radius:6px; pointer-events:none;"><div style="position:absolute; top:4px; left:0; right:0; text-align:center; font-size:11px; color:var(--gold); white-space:nowrap;">${fest[0].name} week</div></div>` : ''}</div></div>`;
+    <div style="position:relative;">${svg}${fest.length ? `<div style="position:absolute; top:0; bottom:22px; left:${Math.max(0, (new Date(fest[0].d).getDate() - 7) / 31 * 100)}%; width:${7/31*100}%; background:color-mix(in srgb, var(--gold) 16%, transparent); border-radius:6px; pointer-events:none;"><div style="position:absolute; top:4px; left:0; right:0; text-align:center; font-size:11px; color:var(--gold); white-space:nowrap;">${storyEsc(fest[0].name)} week</div></div>` : ''}</div></div>`;
 }
 function renderFestivalMonths(){
   const el = document.getElementById('ins-festival'); if(!el) return;
@@ -5544,7 +5555,7 @@ function renderAll(){
     const tone = isCard ? (value>0 ? 'neg' : '') : (value<0 ? 'neg' : '');
     return `<div class="acct-line" data-acctstatement="${item.id}" data-iscard="${isCard?1:0}">
       <div class="chip-icon">${acctGlyph(item)}</div>
-      <div class="al-body"><div class="al-name">${item.name}</div><div class="al-tag">${last4?'•••• '+last4:(item.tag||'')}${isCard?' · amount due':''}</div></div>
+      <div class="al-body"><div class="al-name">${storyEsc(item.name)}</div><div class="al-tag">${storyEsc(last4?'•••• '+last4:(item.tag||''))}${isCard?' · amount due':''}</div></div>
       <div class="al-right"><div class="al-amt maskable ${tone}">${fmt(value)}</div>
         ${acctLinksShown() ? `<div class="al-links"><button data-editacct="${item.id}" data-editiscard="${isCard?1:0}">Edit</button><i>·</i><button data-adjust="${item.id}" data-adjiscard="${isCard?1:0}">Fix balance</button></div>` : ''}</div>
     </div>`;
@@ -5575,8 +5586,8 @@ function renderAll(){
       entries.length ? entries.map(e=>`
         <div class="tx-item" data-editpersonentry="${e.id}" style="cursor:pointer; padding-left:2px;">
           <div class="chip-icon" style="color:${e.delta<0?'var(--icon-neg)':'var(--icon-pos)'};">${e.delta<0?ICON.outbox:ICON.inbox}</div>
-          <div class="tx-body"><div class="tx-top"><span class="tx-title">${e.remarks || (e.type==='opening'?'Opening balance':(e.type==='gave'?'You gave':'You got'))}</span><span class="tx-amt ${e.delta<0?'neg':'pos'}">${e.delta<0?'-':'+'}${fmt(Math.abs(e.delta))}</span></div>
-          <div class="tx-meta">${new Date(e.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}${e.account? ' · '+targetName(e.account):''}${e.category? ' · '+e.category.split(' (')[0].split(',')[0] : ''}${e.letGo ? ' · let go' : ''}</div>
+          <div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(e.remarks || (e.type==='opening'?'Opening balance':(e.type==='gave'?'You gave':'You got')))}</span><span class="tx-amt ${e.delta<0?'neg':'pos'}">${e.delta<0?'-':'+'}${fmt(Math.abs(e.delta))}</span></div>
+          <div class="tx-meta">${new Date(e.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}${e.account? ' · '+storyEsc(targetName(e.account)):''}${e.category? ' · '+storyEsc(e.category.split(' (')[0].split(',')[0]) : ''}${e.letGo ? ' · let go' : ''}</div>
           ${e.txId && !e.letGo && e.delta > 0 && personBalance(e.personId) > 0.5 ? `<button class="link-btn" data-letgo="${e.id}" type="button" style="margin-top:2px;">Let it go</button>` : ''}</div>
         </div>`).join('') : '<div class="empty" style="padding:14px 0;">No entries yet.</div>'
     }</div>` : '';
@@ -5632,7 +5643,7 @@ function renderAll(){
     `${state.commitments.length} bill${state.commitments.length===1?'':'s'} · ${state.accounts.some(a=>a.id==='sinking_fund') ? 'Set aside: '+fmt(t.sink)+' · ' : ''}${fmt(monthlyNeed)} a month on average`
     + (lumpyRowNow && state.commitments.length ? `. This average is the monthly budget for "${storyCatLabel(lumpyRowNow.cat)}".` : '');
   document.getElementById('sink-list').innerHTML = state.commitments.length ? state.commitments.map((c,i)=>`
-    <div class="row" data-editcommit="${i}" style="cursor:pointer;"><div><div class="name">${c.name}</div><div class="sub">${c.freq} · due ${c.due}</div></div><div class="amt">${fmt(c.amount)}</div></div>
+    <div class="row" data-editcommit="${i}" style="cursor:pointer;"><div><div class="name">${storyEsc(c.name)}</div><div class="sub">${c.freq} · due ${c.due}</div></div><div class="amt">${fmt(c.amount)}</div></div>
   `).join('') : '<div class="empty" style="padding:10px 0;">No bills added yet.</div>';
   document.querySelectorAll('[data-editcommit]').forEach(el=>{
     el.addEventListener('click', ()=> openEditCommitment(parseInt(el.getAttribute('data-editcommit'))));
@@ -5644,7 +5655,7 @@ function renderAll(){
     const perMonth = remaining / monthsLeft;
     const pct = g.target>0 ? Math.min(100, ((g.saved||0)/g.target)*100) : 0;
     return `<div class="row" data-editgoal="${i}" style="cursor:pointer; flex-direction:column; align-items:stretch; gap:6px;">
-      <div style="display:flex; justify-content:space-between;"><div class="name">${g.name}</div><div class="amt maskable">${fmt(g.saved||0)} / ${fmt(g.target)}</div></div>
+      <div style="display:flex; justify-content:space-between;"><div class="name">${storyEsc(g.name)}</div><div class="amt maskable">${fmt(g.saved||0)} / ${fmt(g.target)}</div></div>
       <div class="bar-track" style="margin-left:0;"><div class="bar-fill" style="width:${pct}%"></div></div>
       <div class="sub">${monthsLeft} month${monthsLeft===1?'':'s'} left · ~${fmt(perMonth)}/mo needed · by ${new Date(g.byDate).toLocaleDateString('en-IN',{month:'short',year:'numeric'})}</div>
       <div style="text-align:right;"><button class="link-btn" data-delgoal="${i}" type="button" style="color:var(--gold);">Delete this goal</button></div>
@@ -5668,7 +5679,7 @@ function renderAll(){
     const recentAdj = [...state.balanceAdjustments].sort((a,b)=> new Date(b.ts)-new Date(a.ts)).slice(0,10);
     adjWrap.innerHTML = '<div class="divider-label">Balance fixes</div><details><summary style="cursor:pointer; color:var(--ink); font-weight:700; font-size:13.5px; padding:8px 0;">'
       + recentAdj.length + ' balance fix' + (recentAdj.length===1?'':'es') + ' on record</summary><div class="card">' + recentAdj.map(adj=>`
-      <div class="row"><div><div class="name">${targetName(adj.targetId)}</div><div class="sub">${new Date(adj.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${adj.remarks||'Statement reset'}</div></div>
+      <div class="row"><div><div class="name">${storyEsc(targetName(adj.targetId))}</div><div class="sub">${new Date(adj.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${storyEsc(adj.remarks||'Statement reset')}</div></div>
       <div class="amt ${adj.diff<0?'neg':'pos'}">${adj.diff>=0?'+':''}${fmt(adj.diff)}</div></div>
     `).join('') + '</div></details>';
   } else {
@@ -5743,7 +5754,7 @@ function renderTxFormLists(){
       const m = c.match(/\(([^)]+)\)/);
       if(m) short = `${short} (${m[1].split(' ')[0].split(',')[0]})`;
     }
-    return `<div class="cat-chip ${c===txSelectedCat?'on':''}" data-cat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${short}</div></div>`;
+    return `<div class="cat-chip ${c===txSelectedCat?'on':''}" data-cat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(short)}</div></div>`;
   }).join('') + newCatChipHtml();
   document.querySelectorAll('#cat-grid .cat-chip[data-cat]').forEach(el=>{
     el.addEventListener('click', ()=>{ txSelectedCat = el.dataset.cat; userTouchedCategory = true; catPickerOpen = false; renderTxFormLists(); });
@@ -5751,28 +5762,28 @@ function renderTxFormLists(){
   wireNewCatChip('cat-grid', type==='income', name=>{ txSelectedCat = name; userTouchedCategory = true; catPickerOpen = false; renderTxFormLists(); });
   const catMetaSel = catMeta(txSelectedCat);
   document.getElementById('cat-summary').innerHTML =
-    `<div class="ps-icon" style="background:${catMetaSel.bg}; color:${catMetaSel.tint};">${catMetaSel.em}</div><div class="ps-name">${txSelectedCat}</div><div class="ps-change">${catPickerOpen?'Cancel':'Change'}</div>`;
+    `<div class="ps-icon" style="background:${catMetaSel.bg}; color:${catMetaSel.tint};">${catMetaSel.em}</div><div class="ps-name">${storyEsc(txSelectedCat)}</div><div class="ps-change">${catPickerOpen?'Cancel':'Change'}</div>`;
   document.getElementById('cat-summary').onclick = ()=>{ catPickerOpen = !catPickerOpen; renderTxFormLists(); };
   document.getElementById('cat-grid').classList.toggle('hide', !catPickerOpen);
 
   const targets = type==='expense' ? [...openAccts(), ...openCards()] : openAccts();
   if(!targets.find(a=>a.id===txSelectedAccount)){ const first = (!isLegacy() && targets.find(a=>a.id!=='cash_wallet')) || targets[0]; txSelectedAccount = first ? first.id : null; }
   document.getElementById('acct-row').innerHTML = targets.map(a=>
-    `<div class="pli ${a.id===txSelectedAccount?'on':''}" data-acct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${a.name}</div><div class="pli-check">✓</div></div>`
+    `<div class="pli ${a.id===txSelectedAccount?'on':''}" data-acct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${storyEsc(a.name)}</div><div class="pli-check">✓</div></div>`
   ).join('');
   document.querySelectorAll('#acct-row .pli').forEach(el=>{
     el.addEventListener('click', ()=>{ txSelectedAccount = el.dataset.acct; userTouchedAccount = true; acctPickerOpen = false; renderTxFormLists(); });
   });
   const acctSel = targets.find(a=>a.id===txSelectedAccount);
   document.getElementById('acct-summary').innerHTML =
-    `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(acctSel)}</div><div class="ps-name">${acctSel ? acctSel.name : ''}</div><div class="ps-change">${acctPickerOpen?'Cancel':'Change'}</div>`;
+    `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(acctSel)}</div><div class="ps-name">${storyEsc(acctSel ? acctSel.name : '')}</div><div class="ps-change">${acctPickerOpen?'Cancel':'Change'}</div>`;
   document.getElementById('acct-summary').onclick = ()=>{ acctPickerOpen = !acctPickerOpen; renderTxFormLists(); };
   document.getElementById('acct-row').classList.toggle('hide', !acctPickerOpen);
   try{ txSyncKeypad(); }catch(e){}
 
   if(!openAccts().find(a=>a.id===txFrom)) txFrom = openAccts().length ? openAccts()[0].id : null;
   document.getElementById('from-row').innerHTML = openAccts().map(a=>
-    `<div class="acct-chip ${a.id===txFrom?'on':''}" data-from="${a.id}">${acctGlyph(a)} ${a.name}</div>`
+    `<div class="acct-chip ${a.id===txFrom?'on':''}" data-from="${a.id}">${acctGlyph(a)} ${storyEsc(a.name)}</div>`
   ).join('');
   document.querySelectorAll('#from-row .acct-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ txFrom = el.dataset.from; renderTxFormLists(); });
@@ -5780,7 +5791,7 @@ function renderTxFormLists(){
   const toTargets = [...openAccts(), ...openCards()];
   if(!toTargets.find(a=>a.id===txTo) || txTo===txFrom){ const other = toTargets.find(a=>a.id!==txFrom); txTo = other ? other.id : null; }
   document.getElementById('to-row').innerHTML = toTargets.filter(a=>a.id!==txFrom).map(a=>
-    `<div class="acct-chip ${a.id===txTo?'on':''}" data-to="${a.id}">${acctGlyph(a)} ${a.name}${openCards().find(c=>c.id===a.id)?' (pay card)':''}</div>`
+    `<div class="acct-chip ${a.id===txTo?'on':''}" data-to="${a.id}">${acctGlyph(a)} ${storyEsc(a.name)}${openCards().find(c=>c.id===a.id)?' (pay card)':''}</div>`
   ).join('');
   document.querySelectorAll('#to-row .acct-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ txTo = el.dataset.to; renderTxFormLists(); });
@@ -5843,7 +5854,7 @@ function splitChipLabel(ctx){
   return ctxType(ctx) === 'income' ? 'Income' : 'Just me';
 }
 function forWhomModes(ctx){ return ctxType(ctx) === 'income' ? [['me','Income'],['receipt','Claim payment'],['advance','Advance']] : [['me','Just me'],['split','Split'],['reimb','Reimbursed']]; }
-function splitChipHtml(ctx){ return `<button class="tx-chip ${splitSt[ctx].open ? 'open' : ''}" data-splitchip="${ctx}" type="button">${splitChipLabel(ctx)} ▾</button>`; }
+function splitChipHtml(ctx){ return `<button class="tx-chip ${splitSt[ctx].open ? 'open' : ''}" data-splitchip="${ctx}" type="button">${storyEsc(splitChipLabel(ctx))} ▾</button>`; }
 function wireSplitChip(ctx, root){
   const b = root.querySelector(`[data-splitchip="${ctx}"]`);
   if(b) b.addEventListener('click', ()=>{ const st = splitSt[ctx]; st.open = !st.open; renderSplitPanel(ctx); rerenderSplitChips(ctx); });
@@ -6059,8 +6070,8 @@ function renderClaimSheet(){
   el.innerHTML = `<h3 style="margin-bottom:2px;">${storyEsc(c.name)}</h3>
     <p class="section-sub" style="margin:0 0 8px;">${storyEsc(c.payer)}${c.claimNo ? ' · Claim no. ' + storyEsc(c.claimNo) : ''}${c.submittedAt ? ' · submitted ' + new Date(c.submittedAt).toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : ''}</p>
     <div class="claim-steps">${['Collecting','Submitted','Received', c.status==='rejected' ? 'Rejected' : 'Closed'].map((s,i)=> `<span class="${i <= at ? 'done' : ''}">${s}</span>`).join('')}</div>
-    ${n.items.length ? n.items.map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(t)||txShortCat(t.category))}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)} · ${txShortCat(t.category)}</div></div></div>`).join('') : '<div class="empty" style="padding:10px 0;">No items yet. Mark an expense as Reimbursed and pick this claim.</div>'}
-    ${n.tx.filter(t=> t.claimRole==='receipt' || t.claimRole==='advance' || t.claimRole==='shortfall').map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${t.claimRole==='receipt' ? 'Payment received' : t.claimRole==='advance' ? 'Advance received' : 'Not reimbursed (your spending)'}</span><span class="tx-amt maskable ${t.claimRole==='shortfall' ? 'neg' : 'pos'}">${t.claimRole==='shortfall' ? '-' : '+'}${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${targetName(t.account)}</div></div></div>`).join('')}
+    ${n.items.length ? n.items.map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${storyEsc(shownName(t)||txShortCat(t.category))}</span><span class="tx-amt maskable">${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))} · ${storyEsc(txShortCat(t.category))}</div></div></div>`).join('') : '<div class="empty" style="padding:10px 0;">No items yet. Mark an expense as Reimbursed and pick this claim.</div>'}
+    ${n.tx.filter(t=> t.claimRole==='receipt' || t.claimRole==='advance' || t.claimRole==='shortfall').map(t=> `<div class="tx-item" data-claimtx="${t.id}" style="cursor:pointer;"><div class="tx-body"><div class="tx-top"><span class="tx-title">${t.claimRole==='receipt' ? 'Payment received' : t.claimRole==='advance' ? 'Advance received' : 'Not reimbursed (your spending)'}</span><span class="tx-amt maskable ${t.claimRole==='shortfall' ? 'neg' : 'pos'}">${t.claimRole==='shortfall' ? '-' : '+'}${fmt(t.amount)}</span></div><div class="tx-meta">${new Date(t.ts).toLocaleDateString('en-IN',{day:'numeric',month:'short'})} · ${storyEsc(targetName(t.account))}</div></div></div>`).join('')}
     <div class="row" style="border-top:1px solid var(--line); margin-top:6px;"><div class="name">Claimed</div><div class="amt maskable">${fmt(n.claimed)}</div></div>
     ${n.received ? `<div class="row"><div class="sub">Received</div><div class="sub maskable">${fmt(n.received)}</div></div>` : ''}
     ${n.advance ? `<div class="row"><div class="sub">Advance</div><div class="sub maskable">${fmt(n.advance)}</div></div>` : ''}
@@ -6702,7 +6713,7 @@ function renderTxPersonChips(){
   const catOptions = personCatOptions();
   document.getElementById('tx-person-cat-grid').innerHTML = catOptions.map(c=>{
     const meta = catMeta(c);
-    return `<div class="cat-chip ${c===txPersonSelectedCat?'on':''}" data-txpersoncat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${c.split(' (')[0].split(',')[0]}</div></div>`;
+    return `<div class="cat-chip ${c===txPersonSelectedCat?'on':''}" data-txpersoncat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(c.split(' (')[0].split(',')[0])}</div></div>`;
   }).join('');
   document.querySelectorAll('#tx-person-cat-grid .cat-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ txPersonSelectedCat = el.dataset.txpersoncat; txPersonCatPickerOpen = false; renderTxPersonChips(); });
@@ -6710,7 +6721,7 @@ function renderTxPersonChips(){
   if(txPersonSelectedCat){
     const meta = catMeta(txPersonSelectedCat);
     document.getElementById('tx-person-cat-summary').innerHTML =
-      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${txPersonSelectedCat}</div><div class="ps-change">${txPersonCatPickerOpen?'Cancel':'Change'}</div>`;
+      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${storyEsc(txPersonSelectedCat)}</div><div class="ps-change">${txPersonCatPickerOpen?'Cancel':'Change'}</div>`;
   } else {
     document.getElementById('tx-person-cat-summary').innerHTML =
       `<div class="ps-icon" style="background:var(--paper-dim);">＋</div><div class="ps-name">Borrowed <span style="color:var(--ink-soft); font-weight:400;">(not spending)</span></div><div class="ps-change">${txPersonCatPickerOpen?'Cancel':'Change'}</div>`;
@@ -6731,7 +6742,7 @@ function renderTxPersonChips(){
   const targets = [...openAccts(), ...openCards()];
   if(!targets.find(a=>a.id===txSelectedPersonAcct)) txSelectedPersonAcct = targets[0] ? targets[0].id : null;
   document.getElementById('tx-person-acct-row').innerHTML = targets.map(a=>
-    `<div class="acct-chip ${a.id===txSelectedPersonAcct?'on':''}" data-txpersonacct="${a.id}">${acctGlyph(a)} ${a.name}</div>`
+    `<div class="acct-chip ${a.id===txSelectedPersonAcct?'on':''}" data-txpersonacct="${a.id}">${acctGlyph(a)} ${storyEsc(a.name)}</div>`
   ).join('');
   document.querySelectorAll('#tx-person-acct-row [data-txpersonacct]').forEach(el=>{
     el.addEventListener('click', ()=>{ txSelectedPersonAcct = el.dataset.txpersonacct; renderTxPersonChips(); });
@@ -6874,12 +6885,12 @@ function renderEditTransferPickers(){
   const cardIds = new Set(state.cards.map(c=>c.id));
   const picker = (rowId, summaryId, options, selected, open, onPick, onToggle)=>{
     document.getElementById(rowId).innerHTML = options.map(a=>
-      `<div class="pli ${a.id===selected?'on':''}" data-pick="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${a.name}${cardIds.has(a.id)?' (pay card)':''}</div><div class="pli-check">✓</div></div>`
+      `<div class="pli ${a.id===selected?'on':''}" data-pick="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${storyEsc(a.name)}${cardIds.has(a.id)?' (pay card)':''}</div><div class="pli-check">✓</div></div>`
     ).join('');
     document.querySelectorAll('#'+rowId+' .pli').forEach(el=> el.addEventListener('click', ()=> onPick(el.dataset.pick)));
     const sel = [...state.accounts, ...state.cards].find(a=>a.id===selected);
     document.getElementById(summaryId).innerHTML =
-      `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(sel)}</div><div class="ps-name">${sel ? sel.name : 'Choose an account'}</div><div class="ps-change">${open?'Cancel':'Change'}</div>`;
+      `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(sel)}</div><div class="ps-name">${storyEsc(sel ? sel.name : 'Choose an account')}</div><div class="ps-change">${open?'Cancel':'Change'}</div>`;
     document.getElementById(summaryId).onclick = onToggle;
     document.getElementById(rowId).classList.toggle('hide', !open);
   };
@@ -6911,7 +6922,7 @@ function renderEditChips(){
       const m = c.match(/\(([^)]+)\)/);
       if(m) short = `${short} (${m[1].split(' ')[0].split(',')[0]})`;
     }
-    return `<div class="cat-chip ${c===editSelectedCat?'on':''}" data-editcat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${short}</div></div>`;
+    return `<div class="cat-chip ${c===editSelectedCat?'on':''}" data-editcat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(short)}</div></div>`;
   }).join('') + newCatChipHtml();
   wireNewCatChip('edit-cat-grid', editingTx.type==='income', name=>{ editSelectedCat = name; editCatPickerOpen = false; renderEditChips(); });
   document.querySelectorAll('#edit-cat-grid .cat-chip[data-editcat]').forEach(el=>{
@@ -6919,21 +6930,21 @@ function renderEditChips(){
   });
   const editCatMeta = catMeta(editSelectedCat);
   document.getElementById('edit-cat-summary').innerHTML =
-    `<div class="ps-icon" style="background:${editCatMeta.bg}; color:${editCatMeta.tint};">${editCatMeta.em}</div><div class="ps-name">${editSelectedCat}</div><div class="ps-change">${editCatPickerOpen?'Cancel':'Change'}</div>`;
+    `<div class="ps-icon" style="background:${editCatMeta.bg}; color:${editCatMeta.tint};">${editCatMeta.em}</div><div class="ps-name">${storyEsc(editSelectedCat)}</div><div class="ps-change">${editCatPickerOpen?'Cancel':'Change'}</div>`;
   document.getElementById('edit-cat-summary').onclick = ()=>{ editCatPickerOpen = !editCatPickerOpen; renderEditChips(); };
   document.getElementById('edit-cat-grid').classList.toggle('hide', !editCatPickerOpen);
 
   const targets = editingTx.type==='expense' ? [...openAccts(), ...openCards()] : openAccts();
   if(!targets.find(a=>a.id===editSelectedAccount)) editSelectedAccount = editingTx.account;
   document.getElementById('edit-acct-row').innerHTML = targets.map(a=>
-    `<div class="pli ${a.id===editSelectedAccount?'on':''}" data-editacct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${a.name}</div><div class="pli-check">✓</div></div>`
+    `<div class="pli ${a.id===editSelectedAccount?'on':''}" data-editacct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${storyEsc(a.name)}</div><div class="pli-check">✓</div></div>`
   ).join('');
   document.querySelectorAll('#edit-acct-row .pli').forEach(el=>{
     el.addEventListener('click', ()=>{ editSelectedAccount = el.dataset.editacct; editAcctPickerOpen = false; renderEditChips(); });
   });
   const editAcctSel = targets.find(a=>a.id===editSelectedAccount);
   document.getElementById('edit-acct-summary').innerHTML =
-    `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(editAcctSel)}</div><div class="ps-name">${editAcctSel ? editAcctSel.name : ''}</div><div class="ps-change">${editAcctPickerOpen?'Cancel':'Change'}</div>`;
+    `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(editAcctSel)}</div><div class="ps-name">${storyEsc(editAcctSel ? editAcctSel.name : '')}</div><div class="ps-change">${editAcctPickerOpen?'Cancel':'Change'}</div>`;
   document.getElementById('edit-acct-summary').onclick = ()=>{ editAcctPickerOpen = !editAcctPickerOpen; renderEditChips(); };
   document.getElementById('edit-acct-row').classList.toggle('hide', !editAcctPickerOpen);
 }
@@ -7058,7 +7069,7 @@ function renderPersonAcctChips(){
   const targets = [...openAccts(), ...openCards()]; // bank accounts, cash, sinking fund, AND cards — paying for someone on credit counts too
   if(!targets.find(a=>a.id===personSelectedAccount)) personSelectedAccount = 'cash_wallet';
   document.getElementById('person-acct-row').innerHTML = targets.map(a=>
-    `<div class="acct-chip ${a.id===personSelectedAccount?'on':''}" data-pacct="${a.id}">${acctGlyph(a)} ${a.name}</div>`
+    `<div class="acct-chip ${a.id===personSelectedAccount?'on':''}" data-pacct="${a.id}">${acctGlyph(a)} ${storyEsc(a.name)}</div>`
   ).join('');
   document.querySelectorAll('#person-acct-row .acct-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ personSelectedAccount = el.dataset.pacct; renderPersonAcctChips(); });
@@ -7068,7 +7079,7 @@ function renderPersonCatPicker(){
   const catOptions = personCatOptions();
   document.getElementById('person-cat-grid').innerHTML = catOptions.map(c=>{
     const meta = catMeta(c);
-    return `<div class="cat-chip ${c===personSelectedCat?'on':''}" data-personcat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${c.split(' (')[0].split(',')[0]}</div></div>`;
+    return `<div class="cat-chip ${c===personSelectedCat?'on':''}" data-personcat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(c.split(' (')[0].split(',')[0])}</div></div>`;
   }).join('');
   document.querySelectorAll('#person-cat-grid .cat-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ personSelectedCat = el.dataset.personcat; personCatPickerOpen = false; renderPersonCatPicker(); });
@@ -7076,7 +7087,7 @@ function renderPersonCatPicker(){
   if(personSelectedCat){
     const meta = catMeta(personSelectedCat);
     document.getElementById('person-cat-summary').innerHTML =
-      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${personSelectedCat}</div><div class="ps-change">${personCatPickerOpen?'Cancel':'Change'}</div>`;
+      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${storyEsc(personSelectedCat)}</div><div class="ps-change">${personCatPickerOpen?'Cancel':'Change'}</div>`;
   } else {
     document.getElementById('person-cat-summary').innerHTML =
       `<div class="ps-icon" style="background:var(--paper-dim);">＋</div><div class="ps-name">Borrowed <span style="color:var(--ink-soft); font-weight:400;">(not spending)</span></div><div class="ps-change">${personCatPickerOpen?'Cancel':'Change'}</div>`;
@@ -7138,7 +7149,7 @@ function renderEditPeAcctChips(){
   const options = [{id:null, name:'No account (historical)'}, ...openAccts(), ...openCards()];
   document.getElementById('editpe-acct-row').innerHTML = options.map(a=>{
     const isOn = (a.id===null && !editPeSelectedAccount) || (a.id===editPeSelectedAccount);
-    return `<div class="acct-chip ${isOn?'on':''}" data-editpeacct="${a.id===null?'':a.id}">${acctGlyph(a)} ${a.name}</div>`;
+    return `<div class="acct-chip ${isOn?'on':''}" data-editpeacct="${a.id===null?'':a.id}">${acctGlyph(a)} ${storyEsc(a.name)}</div>`;
   }).join('');
   document.querySelectorAll('#editpe-acct-row .acct-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ editPeSelectedAccount = el.dataset.editpeacct || null; renderEditPeAcctChips(); });
@@ -7148,7 +7159,7 @@ function renderEditPeCatPicker(){
   const catOptions = personCatOptions();
   document.getElementById('editpe-cat-grid').innerHTML = catOptions.map(c=>{
     const meta = catMeta(c);
-    return `<div class="cat-chip ${c===editPeSelectedCat?'on':''}" data-editpecat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${c.split(' (')[0].split(',')[0]}</div></div>`;
+    return `<div class="cat-chip ${c===editPeSelectedCat?'on':''}" data-editpecat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(c.split(' (')[0].split(',')[0])}</div></div>`;
   }).join('');
   document.querySelectorAll('#editpe-cat-grid .cat-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ editPeSelectedCat = el.dataset.editpecat; editPeCatPickerOpen = false; renderEditPeCatPicker(); });
@@ -7156,7 +7167,7 @@ function renderEditPeCatPicker(){
   if(editPeSelectedCat){
     const meta = catMeta(editPeSelectedCat);
     document.getElementById('editpe-cat-summary').innerHTML =
-      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${editPeSelectedCat}</div><div class="ps-change">${editPeCatPickerOpen?'Cancel':'Change'}</div>`;
+      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${storyEsc(editPeSelectedCat)}</div><div class="ps-change">${editPeCatPickerOpen?'Cancel':'Change'}</div>`;
   } else {
     document.getElementById('editpe-cat-summary').innerHTML =
       `<div class="ps-icon" style="background:var(--paper-dim);">＋</div><div class="ps-name">Borrowed <span style="color:var(--ink-soft); font-weight:400;">(not spending)</span></div><div class="ps-change">${editPeCatPickerOpen?'Cancel':'Change'}</div>`;
@@ -8950,7 +8961,7 @@ function parsePdfLineToRow(line){
 }
 async function parsePdfToRows(file){
   const buf = await file.arrayBuffer();
-  setPdfWorker();
+  await setPdfWorker(true);
   const pdf = await pdfjsLib.getDocument({data:buf, isEvalSupported:false}).promise;
   const lines = [];
   for(let p=1; p<=pdf.numPages; p++){
@@ -9056,7 +9067,7 @@ async function statementImage(file){
 }
 async function statementExcel(file){
   if(!window.XLSX){
-    await new Promise((ok, bad)=>{ const sc = document.createElement('script'); sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }).catch(()=>{});
+    await new Promise((ok, bad)=>{ const sc = pinnedScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js'); sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); }).catch(()=>{});
   }
   if(!window.XLSX) return {error: 'The Excel reader did not load. Check your connection, or download the statement as PDF or CSV.'};
   const wb = XLSX.read(await file.arrayBuffer(), {type: 'array'});
@@ -9073,7 +9084,7 @@ async function statementText(file){
     return {text: await file.text()};
   }
   if(typeof pdfjsLib === 'undefined') return {error: 'The PDF reader did not load. Check your connection and try again.'};
-  setPdfWorker();
+  try{ await setPdfWorker(true); }catch(e){ return {error: 'The PDF reader did not load. Check your connection and try again.'}; }
   const buf = await file.arrayBuffer();
   const pw = (document.getElementById('recon-pw') || {}).value || '';
   let pdf;
@@ -9277,7 +9288,7 @@ function renderReconResults(res){
     html += `<div class="recon-group-title">On the statement, not logged yet — tap to add</div>`;
     html += res.missingInApp.map((r,i)=>`
       <div class="recon-row">
-        <div><div class="d">${r.desc||'(no description)'}</div><div class="m">${r.date.toLocaleDateString('en-IN')} · ${r.isOut?'debit':'credit'} ${fmt(r.amount)}</div></div>
+        <div><div class="d">${storyEsc(r.desc||'(no description)')}</div><div class="m">${r.date.toLocaleDateString('en-IN')} · ${r.isOut?'debit':'credit'} ${fmt(r.amount)}</div></div>
         <button class="link-btn" data-addmissing="${i}">+ Add</button>
       </div>`).join('');
   }
@@ -9293,7 +9304,7 @@ function renderReconResults(res){
       }
       return `
       <div class="recon-row">
-        <div><div class="d">${label}</div><div class="m">${new Date(a.tx.ts).toLocaleDateString('en-IN')} · ${fmt(a.amount)}</div></div>
+        <div><div class="d">${storyEsc(label)}</div><div class="m">${new Date(a.tx.ts).toLocaleDateString('en-IN')} · ${fmt(a.amount)}</div></div>
       </div>`;
     }).join('');
   }
@@ -9484,8 +9495,8 @@ function renderGmailAccountsList(){
     const live = gmailAccounts.find(a=>a.email===email);
     const active = live && Date.now() < live.expiry;
     return `<div class="row" style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);">
-      <div class="sub">${email}${active?'':' · needs reconnect'}</div>
-      ${active ? '<span style="font-size:11px; color:var(--sage);">✓ active</span>' : `<button class="link-btn" data-reconnect-email="${email}">Reconnect</button>`}
+      <div class="sub">${storyEsc(email)}${active?'':' · needs reconnect'}</div>
+      ${active ? '<span style="font-size:11px; color:var(--sage);">✓ active</span>' : `<button class="link-btn" data-reconnect-email="${storyEsc(email)}">Reconnect</button>`}
     </div>`;
   }).join('');
   wrap.querySelectorAll('[data-reconnect-email]').forEach(el=>{
@@ -9684,9 +9695,9 @@ function renderLearningMatches(){
     ${pairs.map((p,i)=>`<div class="row" style="align-items:flex-start;">
       <div style="flex:1;">
         <div class="sub" style="margin-bottom:4px;">You entered:</div>
-        <div class="name">${p.tx.payee} · ${p.tx.category.split(' (')[0]}</div>
+        <div class="name">${storyEsc(p.tx.payee)} · ${storyEsc(p.tx.category.split(' (')[0])}</div>
         <div class="sub" style="margin:8px 0 4px;">Email said:</div>
-        <div class="name" style="opacity:0.7;">${p.candidate.payee}${p.candidate.category?' · '+p.candidate.category.split(' (')[0]:''}</div>
+        <div class="name" style="opacity:0.7;">${storyEsc(p.candidate.payee)}${p.candidate.category?' · '+storyEsc(p.candidate.category.split(' (')[0]):''}</div>
       </div>
       <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-end;">
         <div class="amt neg">${fmt(p.tx.amount)}</div>
@@ -9734,7 +9745,7 @@ function renderLastFetchSummary(){
     <details style="margin-top:4px;">
       <summary style="cursor:pointer; color:var(--peri); font-size:13px; padding:6px 0;">Show all ${s.total} — cross-check against your inbox</summary>
       ${liveItems.map(it=>`<div class="row" style="padding:8px 0;">
-        <div><div class="name" style="font-size:13.5px;">${it.payee}</div><div class="sub">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${it.sourceEmail||''}</div></div>
+        <div><div class="name" style="font-size:13.5px;">${storyEsc(it.payee)}</div><div class="sub">${new Date(it.ts).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${it.sourceEmail||''}</div></div>
         <div style="text-align:right;"><div class="amt" style="font-size:13.5px;">${fmt(it.amount)}</div><div class="sub" style="color:${it.liveStatus==='pending'?'var(--peri)':'var(--sage)'};">${it.liveStatus==='pending'?'to review':'done'}</div></div>
       </div>`).join('')}
     </details>
@@ -10118,14 +10129,14 @@ function renderReviewChips(imp){
     document.getElementById('ri-transfer-sub').textContent = 'Added as a transfer, not spending. Your budget is not affected.'
       + (halfWaiting ? ` The email for the other side (${fmt(halfWaiting.amount)} ${isCredit ? 'out of' : 'into'} ${targetName(importAccount(halfWaiting))}) is cleared with it.` : '');
     document.getElementById('ri-transfer-row').innerHTML = targets.map(a=>
-      `<div class="pli ${a.id===riTransferTarget?'on':''}" data-ritransfer="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${a.name}</div><div class="pli-check">✓</div></div>`
+      `<div class="pli ${a.id===riTransferTarget?'on':''}" data-ritransfer="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${storyEsc(a.name)}</div><div class="pli-check">✓</div></div>`
     ).join('');
     document.querySelectorAll('#ri-transfer-row .pli').forEach(el=>{
       el.addEventListener('click', ()=>{ riTransferTarget = el.dataset.ritransfer; riTransferPickerOpen = false; renderReviewChips(imp); });
     });
     const targetSel = targets.find(a=>a.id===riTransferTarget);
     document.getElementById('ri-transfer-summary').innerHTML = targetSel
-      ? `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(targetSel)}</div><div class="ps-name">${targetSel.name}</div><div class="ps-change">${riTransferPickerOpen?'Cancel':'Change'}</div>`
+      ? `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(targetSel)}</div><div class="ps-name">${storyEsc(targetSel.name)}</div><div class="ps-change">${riTransferPickerOpen?'Cancel':'Change'}</div>`
       : `<div class="ps-icon" style="background:var(--paper-dim); color:var(--debt);">?</div><div class="ps-name" style="color:var(--debt);">${isCredit ? 'Choose the account it came from' : 'Choose a card or account'}</div><div class="ps-change">Change</div>`;
     document.getElementById('ri-transfer-summary').onclick = ()=>{ riTransferPickerOpen = !riTransferPickerOpen; renderReviewChips(imp); };
     document.getElementById('ri-transfer-row').classList.toggle('hide', !riTransferPickerOpen);
@@ -10145,7 +10156,7 @@ function renderReviewChips(imp){
       const m = c.match(/\(([^)]+)\)/);
       if(m) short = `${short} (${m[1].split(' ')[0].split(',')[0]})`;
     }
-    return `<div class="cat-chip ${c===riSelectedCat?'on':''}" data-ricat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${short}</div></div>`;
+    return `<div class="cat-chip ${c===riSelectedCat?'on':''}" data-ricat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(short)}</div></div>`;
   }).join('') + newCatChipHtml();
   wireNewCatChip('ri-cat-grid', riSelectedType==='income', name=>{ riSelectedCat = name; riCatPickerOpen = false; renderReviewChips(imp); });
   document.querySelectorAll('#ri-cat-grid .cat-chip[data-ricat]').forEach(el=>{
@@ -10153,7 +10164,7 @@ function renderReviewChips(imp){
   });
   const riCatMeta = catMeta(riSelectedCat);
   document.getElementById('ri-cat-summary').innerHTML = riSelectedCat
-    ? `<div class="ps-icon" style="background:${riCatMeta.bg}; color:${riCatMeta.tint};">${riCatMeta.em}</div><div class="ps-name">${riSelectedCat}</div><div class="ps-change">${riCatPickerOpen?'Cancel':'Change'}</div>`
+    ? `<div class="ps-icon" style="background:${riCatMeta.bg}; color:${riCatMeta.tint};">${riCatMeta.em}</div><div class="ps-name">${storyEsc(riSelectedCat)}</div><div class="ps-change">${riCatPickerOpen?'Cancel':'Change'}</div>`
     : `<div class="ps-icon" style="background:var(--paper-dim); color:var(--gold);">?</div><div class="ps-name" style="color:var(--gold);">Choose a category</div><div class="ps-change">${riCatPickerOpen?'Cancel':'Choose'}</div>`;
   document.getElementById('ri-cat-summary').onclick = ()=>{ riCatPickerOpen = !riCatPickerOpen; renderReviewChips(imp); };
   document.getElementById('ri-cat-grid').classList.toggle('hide', !riCatPickerOpen);
@@ -10168,7 +10179,7 @@ function renderReviewChips(imp){
   if(riPersonSelectedCat && !personCatOptions.includes(riPersonSelectedCat)) riPersonSelectedCat = null;
   document.getElementById('ri-person-cat-grid').innerHTML = personCatOptions.map(c=>{
     const meta = catMeta(c);
-    return `<div class="cat-chip ${c===riPersonSelectedCat?'on':''}" data-ripersoncat="${c}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${c.split(' (')[0].split(',')[0]}</div></div>`;
+    return `<div class="cat-chip ${c===riPersonSelectedCat?'on':''}" data-ripersoncat="${storyEsc(c)}"><div class="em" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="lb">${storyEsc(c.split(' (')[0].split(',')[0])}</div></div>`;
   }).join('');
   document.querySelectorAll('#ri-person-cat-grid .cat-chip').forEach(el=>{
     el.addEventListener('click', ()=>{ riPersonSelectedCat = el.dataset.ripersoncat; riPersonCatPickerOpen = false; renderReviewChips(imp); });
@@ -10176,7 +10187,7 @@ function renderReviewChips(imp){
   if(riPersonSelectedCat){
     const meta = catMeta(riPersonSelectedCat);
     document.getElementById('ri-person-cat-summary').innerHTML =
-      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${riPersonSelectedCat}</div><div class="ps-change">${riPersonCatPickerOpen?'Cancel':'Change'}</div>`;
+      `<div class="ps-icon" style="background:${meta.bg}; color:${meta.tint};">${meta.em}</div><div class="ps-name">${storyEsc(riPersonSelectedCat)}</div><div class="ps-change">${riPersonCatPickerOpen?'Cancel':'Change'}</div>`;
   } else {
     document.getElementById('ri-person-cat-summary').innerHTML = segValue('ri-person-dir') === 'received'
       ? `<div class="ps-icon" style="background:var(--paper-dim);">＋</div><div class="ps-name">Borrowed <span style="color:var(--ink-soft); font-weight:400;">(not spending)</span></div><div class="ps-change">${riPersonCatPickerOpen?'Cancel':'Change'}</div>`
@@ -10199,14 +10210,14 @@ function renderReviewChips(imp){
   const detected = validImpAccountId && targets.find(a=>a.id===validImpAccountId);
   if(!targets.find(a=>a.id===riSelectedAccount)) riSelectedAccount = detected ? validImpAccountId : null;
   document.getElementById('ri-acct-row').innerHTML = targets.map(a=>
-    `<div class="pli ${a.id===riSelectedAccount?'on':''}" data-riacct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${a.name}</div><div class="pli-check">✓</div></div>`
+    `<div class="pli ${a.id===riSelectedAccount?'on':''}" data-riacct="${a.id}"><div class="pli-icon">${acctGlyph(a)}</div><div class="pli-name">${storyEsc(a.name)}</div><div class="pli-check">✓</div></div>`
   ).join('');
   document.querySelectorAll('#ri-acct-row .pli').forEach(el=>{
     el.addEventListener('click', ()=>{ riSelectedAccount = el.dataset.riacct; riAcctPickerOpen = false; renderReviewChips(imp); });
   });
   const riAcctSel = targets.find(a=>a.id===riSelectedAccount);
   document.getElementById('ri-acct-summary').innerHTML = riAcctSel
-    ? `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(riAcctSel)}</div><div class="ps-name">${riAcctSel.name}</div><div class="ps-change">${riAcctPickerOpen?'Cancel':'Change'}</div>`
+    ? `<div class="ps-icon" style="background:var(--paper-dim);">${acctGlyph(riAcctSel)}</div><div class="ps-name">${storyEsc(riAcctSel.name)}</div><div class="ps-change">${riAcctPickerOpen?'Cancel':'Change'}</div>`
     : `<div class="ps-icon" style="background:var(--paper-dim); color:var(--debt);">?</div><div class="ps-name" style="color:var(--debt);">Choose an account</div><div class="ps-change">Change</div>`;
   document.getElementById('ri-acct-summary').onclick = ()=>{ riAcctPickerOpen = !riAcctPickerOpen; renderReviewChips(imp); };
   document.getElementById('ri-acct-row').classList.toggle('hide', !riAcctPickerOpen);
@@ -10532,7 +10543,7 @@ function renderEngineReport(){
       : `<div class="card"><div class="empty" style="padding:6px 0;">Nothing set aside in this period.</div></div>`);
   const SHOW = 40;
   const notRealHtml = d.notReal.length
-    ? `<div class="card">${d.notReal.slice(0,SHOW).map(e=>`<div class="eng-line"><span>${storyEsc(e.payee||'Unknown')}<br><span class="eng-sub">${shortDate(e.ts)} · ${e.type==='income'?'credit':'debit'} · ${storyEsc(e.inbox)}${e.sender ? ' · from '+storyEsc(e.sender) : ''}${e.subject ? ' · “'+storyEsc(e.subject)+'”' : ''}${e.why ? ' · '+(WHY_LABEL[e.why]||e.why) : ''}</span></span><span class="maskable">${fmt(e.amount||0)}</span></div>`).join('')}
+    ? `<div class="card">${d.notReal.slice(0,SHOW).map(e=>`<div class="eng-line"><span>${storyEsc(e.payee||'Unknown')}<br><span class="eng-sub">${shortDate(e.ts)} · ${e.type==='income'?'credit':'debit'} · ${storyEsc(e.inbox)}${e.sender ? ' · from '+storyEsc(e.sender) : ''}${e.subject ? ' · “'+storyEsc(e.subject)+'”' : ''}${e.why ? ' · '+storyEsc(WHY_LABEL[e.why]||e.why) : ''}</span></span><span class="maskable">${fmt(e.amount||0)}</span></div>`).join('')}
         ${d.notReal.length>SHOW ? `<div class="eng-sub" style="padding-top:10px;">Showing ${SHOW} of ${d.notReal.length}. The copied report lists all of them.</div>` : ''}</div>`
     : `<div class="card"><div class="empty" style="padding:6px 0;">Nothing rejected in this period.</div></div>`;
   const learnedHtml = `<div class="card">
@@ -11953,7 +11964,7 @@ document.getElementById('rem-dim').addEventListener('click', ()=>{ remHideCard()
 let remMessagingLoaded = null;
 function remLoadMessaging(){
   if(window.firebase && firebase.messaging) return Promise.resolve();
-  if(!remMessagingLoaded) remMessagingLoaded = new Promise((ok, bad)=>{ const s = document.createElement('script'); s.src = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  if(!remMessagingLoaded) remMessagingLoaded = new Promise((ok, bad)=>{ const s = pinnedScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'); s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   return remMessagingLoaded;
 }
 let remRegPromise = null;
@@ -12174,7 +12185,7 @@ function mrSide(groups, total){
   groups.forEach(g=>{
     const t = Object.values(g.items).reduce((a,b)=> a + b, 0); if(!t) return;
     layers.push({v: t, col: MR_COL[g.key]});
-    leg.push(`<div class="row layer"><span class="dot" style="background:${MR_COL[g.key]}"></span><span class="nm">${g.label}</span><span class="v">${mrK(t)}</span><span class="p">${mrPct(t, total)}%</span></div>`);
+    leg.push(`<div class="row layer"><span class="dot" style="background:${MR_COL[g.key]}"></span><span class="nm">${storyEsc(g.label)}</span><span class="v">${mrK(t)}</span><span class="p">${mrPct(t, total)}%</span></div>`);
     const shades = MR_SHADES[g.key];
     Object.entries(g.items).sort((a,b)=> b[1] - a[1]).forEach(([cat, v], i)=>{
       const col = shades[i % shades.length]; outer.push({v, col, noLabel: Object.keys(g.items).length === 1});
@@ -12272,7 +12283,7 @@ function openMonthReport(y, m){
 }
 document.getElementById('mreport-back').addEventListener('click', ()=> closeFullscreen('mreport-page'));
 let mreportMonth = null;
-function loadScriptOnce(src){ return new Promise((ok, no)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+function loadScriptOnce(src){ return new Promise((ok, no)=>{ if(document.querySelector(`script[src="${src}"]`)) return ok(); const el = pinnedScript(src); el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
 async function monthReportPDF(){
   const btn = document.getElementById('mreport-pdf'); const was = btn.textContent;
   try{
