@@ -1,9 +1,36 @@
-// The 25th · reminders (D-05Nov-1, app v142c).
-// Shows the daily reminder the server sends through Firebase Cloud Messaging, and opens the app
-// on Add (morning: yesterday) or on the review list when the reminder is tapped.
-// The server sends data only ({title, body, slot, kind, rid, url}); no amounts or names ever.
-// This file must sit next to index.html on GitHub.
-self.addEventListener('install', () => self.skipWaiting());
+const SHELL = 'the25th-shell-v1';
+const SHELL_HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+self.addEventListener('install', event => event.waitUntil((async () => {
+  try {
+    const scope = self.registration.scope, cache = await caches.open(SHELL);
+    const page = await fetch(scope, {cache: 'no-cache'});
+    if (page.ok) {
+      await cache.put(scope, page.clone());
+      const urls = [...(await page.text()).matchAll(/(?:src|href)="(https:\/\/(?:www\.gstatic\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com)\/[^"]+)"/g)].map(m => m[1]);
+      await Promise.all(urls.map(u => fetch(u, {mode: 'no-cors'}).then(r => cache.put(u, r)).catch(() => {})));
+    }
+  } catch (e) { /* offline at install: the copy is saved on the next opening */ }
+  self.skipWaiting();
+})()));
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const u = new URL(req.url), own = u.href.startsWith(self.registration.scope);
+  if (!own && !SHELL_HOSTS.includes(u.hostname)) return;   // the server, Google sign-in and the database are never touched
+  event.respondWith((async () => {
+    const cache = await caches.open(SHELL);
+    const key = own && req.mode === 'navigate' ? self.registration.scope : req.url.split('#')[0];   // one saved page, whatever follows the ?
+    try {
+      const res = await fetch(req);
+      if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone()).catch(() => {});
+      return res;
+    } catch (e) {
+      const hit = await cache.match(key, {ignoreSearch: own});
+      if (hit) return hit;
+      throw e;
+    }
+  })());
+});
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', event => {
@@ -13,7 +40,6 @@ self.addEventListener('push', event => {
   const title = d.title || 'The 25th';
   const body = d.body || "Today's spends, sorted in 15 sec.";
   const url = d.url || (self.registration.scope + '?rem=' + (d.slot || 'evening') + '&kind=' + (d.kind || 'log'));
-  // tell an open app that it arrived (the Settings test checks this)
   const tellApp = self.clients.matchAll({type: 'window', includeUncontrolled: true})
     .then(list => list.forEach(c => c.postMessage({type: 'rem-push', rid: d.rid || ''}))).catch(() => {});
   event.waitUntil(Promise.all([tellApp, self.registration.showNotification(title, {
@@ -34,7 +60,6 @@ self.addEventListener('notificationclick', event => {
     const all = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
     const mine = all.find(c => c.url.startsWith(self.registration.scope));
     if (mine) {
-      // the app is already open: bring it forward and tell it where to go
       mine.postMessage({type: 'rem-open', slot: d.slot, kind: d.kind, rid: d.rid});
       return mine.focus();
     }
