@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.sheetjs.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://www.google.com; connect-src 'self' https://asia-south1-financial-assistant-141e8.cloudfunctions.net https://us-central1-financial-assistant-141e8.cloudfunctions.net https://*.googleapis.com https://accounts.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.sheetjs.com https://fonts.gstatic.com; frame-src https://accounts.google.com https://financial-assistant-141e8.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.sheetjs.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com https://www.google.com; connect-src 'self' https://asia-south1-financial-assistant-141e8.cloudfunctions.net https://*.googleapis.com https://accounts.google.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.sheetjs.com https://fonts.gstatic.com; frame-src https://accounts.google.com https://financial-assistant-141e8.firebaseapp.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'">
 <script>if(window.top !== window.self){ document.documentElement.style.display = 'none'; try{ window.top.location = window.self.location.href; }catch(e){} }</script>
 <script>
 /* v135: SAMPLE HOUSEHOLD (?sample=1). Dudu & Nuts, made-up data, nothing saved to the cloud.
@@ -1866,7 +1866,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-15 · v177-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-15 · v178-clean</p>
   </div>
 </div>
 
@@ -2224,10 +2224,24 @@ function startFreshFromOldCopy(){
   }catch(e){ console.error('Could not remove the old copy', e); showToast('Could not do that on this phone.', 3000); return; }
   location.reload();
 }
+const DEVICE_KEEP = ['cfo-theme', 'fa-voice-lang']; // choices about this device only, nothing of the household
+async function wipeDevice(){
+  try{ Object.keys(localStorage).filter(k=> /^(cfo-|fa-)/.test(k) && !DEVICE_KEEP.includes(k)).forEach(k=> localStorage.removeItem(k)); }catch(e){} // only this app's own names: other apps share this address
+  try{ sessionStorage.clear(); }catch(e){}
+  try{ // the database's own offline copy
+    const f = db || (window.firebase && firebase.firestore && firebase.firestore());
+    if(f){ if(db){ try{ await f.terminate(); }catch(e){} } await f.clearPersistence(); }
+  }catch(e){ console.warn('Offline copy not cleared', e && e.code); }
+}
 async function signOutOfGoogle(){
   if(!authAvailable() || !authUser) return;
-  if(!confirm('Sign out on this device? Your data stays here, but it stops syncing until you sign in again.')) return;
-  try{ await firebase.auth().signOut(); }catch(e){ console.error('Sign-out failed', e); showToast('Could not sign out. Try again.'); return; }
+  if(!confirm('Sign out on this device? Your household\'s data is removed from this device. It stays safe in your account and comes back when you sign in.')) return;
+  let sent = false; // up to 5 seconds for what is waiting to reach the account
+  try{ if(db && navigator.onLine !== false) sent = await Promise.race([db.waitForPendingWrites().then(()=> true), new Promise(r=> setTimeout(()=> r(false), 5000))]); }catch(e){}
+  const waiting = Object.keys(loadOutbox()).length;
+  if(!sent && waiting && !confirm(`${waiting} ${waiting === 1 ? 'entry is' : 'entries are'} not saved to your account yet${navigator.onLine === false ? ' (no internet)' : ''}. If you sign out now ${waiting === 1 ? 'it is' : 'they are'} lost.\n\nSign out anyway?`)) return;
+  await wipeDevice();
+  try{ await firebase.auth().signOut(); }catch(e){ console.error('Sign-out failed', e); }
   location.reload();
 }
 function renderAccountUI(){
@@ -12816,6 +12830,7 @@ function ob2Welcome(i){
 }
 function ob2Top(title, sub, back){ return `<div class="top">${back ? '<button class="bk" id="ob2-back" aria-label="Back">←</button>' : OB2_RING(13)}<h3>${title}</h3><p>${sub}</p></div>`; }
 function ob2Number(){
+  if(!window.SAMPLE) try{ fetch(READER_BASE + 'waStart?wake=1').catch(()=>{}); }catch(e){}
   ob2Gate('lt', `${ob2Purpose === 'delete' ? ob2Top('Confirm with WhatsApp', 'The WhatsApp number of this account', false) : ob2Purpose === 'link' ? ob2Top('Verify your WhatsApp number', 'Next time, sign in with a WhatsApp code', false) : ob2Top('Sign in', 'With your WhatsApp number', false)}<div class="lab">WhatsApp number</div><div class="ph"><span>+91</span><input class="in" id="ob2-num" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98765 43210" value="${storyEsc(ob2Phone.slice(-10))}"></div><div class="err" id="ob2-err"></div><div class="grow"></div><button class="go" id="ob2-go">Continue</button><button class="sk" id="ob2-back2">Back</button>`);
   const inp = document.getElementById('ob2-num'), go = document.getElementById('ob2-go');
   document.getElementById('ob2-back2').addEventListener('click', ()=> ob2Purpose === 'delete' ? ob2Delete() : ob2Purpose === 'link' ? (ob2Purpose = 'signin', hideGate(), render()) : ob2Welcome(2));
@@ -13056,7 +13071,7 @@ async function ob2DeleteNow(code){
       err.textContent = e === 'number' ? 'This is not the WhatsApp number of this account.' : e === 'first' ? 'This household cannot be deleted from the app.' : e === 'locked' ? 'Too many tries. Go back and start again.' : e === 'expired' ? 'This code has expired. Go back and start again.' : e === 'wrong' ? 'That code is not right. Try again.' : 'Could not delete. Try again.';
       document.querySelectorAll('.ob2 .code input').forEach(b=> b.value = ''); ob2Busy = false; btn.textContent = 'Delete'; return;
     }
-    try{ localStorage.clear(); }catch(e){}
+    await wipeDevice();
     try{ await firebase.auth().signOut(); }catch(e){}
     ob2Gate('dk', `<h2 style="margin-top:20vh">Your account<br><em>is deleted.</em></h2><p>Thank you for using The 25th.</p><div class="grow"></div><button class="go" id="ob2-bye">Close</button>`);
     document.getElementById('ob2-bye').addEventListener('click', ()=> location.reload());
