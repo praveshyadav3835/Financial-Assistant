@@ -1866,7 +1866,7 @@ setTimeout(function(){
     <button class="btn-ghost" id="clear-since-btn" style="border-color:var(--debt); color:var(--debt);">Delete transactions from a date</button>
     <p class="section-sub" style="margin-top:8px;">Deletes expenses, income and transfers from a chosen date onward, so you can add them again. Does not touch the People Ledger, account balances or budget settings.</p>
 
-    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-15 · v178-clean</p>
+    <p class="section-sub" style="margin-top:24px; text-align:center; opacity:0.5;">Build: 2026-12-17 · v179-clean</p>
   </div>
 </div>
 
@@ -2431,7 +2431,10 @@ async function signInOneStep(){
   const btn = document.getElementById('intro-next') || document.getElementById('gate-signin');
   if(btn){ btn.disabled = true; btn.textContent = 'Opening Google…'; }
   try{
-    const res = await fetch(READER_BASE + 'signInStart', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({returnTo: location.origin + location.pathname})});
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+    try{ localStorage.setItem(SIGNIN_PROOF, verifier); }catch(e){}
+    const challenge = b64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    const res = await fetch(READER_BASE + 'signInStart', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({returnTo: location.origin + location.pathname, challenge})});
     const d = await res.json();
     if(res.ok && d.ok && d.url){ location.href = d.url; return; }
     throw new Error('no url');
@@ -2442,6 +2445,8 @@ async function signInOneStep(){
     signInWithGoogle();
   }
 }
+const SIGNIN_PROOF = 'fa-signin-proof';
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 async function finishOneStepSignIn(){
   const sp = new URLSearchParams(location.search);
   const code = sp.get('signin');
@@ -2451,9 +2456,10 @@ async function finishOneStepSignIn(){
   if(authUser && authUser.email) return false; // v161: a WhatsApp-only sign-in goes on to Google
   showGate('checking');
   try{
-    const res = await fetch(READER_BASE + 'signInFinish', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code})});
+    const res = await fetch(READER_BASE + 'signInFinish', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({code, verifier: (()=>{ try{ return localStorage.getItem(SIGNIN_PROOF) || ''; }catch(e){ return ''; } })()})});
     const d = await res.json();
     if(!(res.ok && d.ok && d.idToken)) throw new Error('code refused');
+    try{ localStorage.removeItem(SIGNIN_PROOF); }catch(e){}
     window.__reloadingForSignIn = true; // this window reloads itself below, after noting the first month
     await firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(d.idToken));
     try{ sessionStorage.setItem('fa-first-month', d.canRead ? 'read' : 'noread'); }catch(e){}
